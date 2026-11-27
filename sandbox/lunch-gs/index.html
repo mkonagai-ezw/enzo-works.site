@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>スマホ動画からつくる、お昼ごはんの3D｜ENZO WORKS Sandbox</title>
+  <meta name="description" content="エビフライ定食のスマホ動画をGaussian Splattingで3D化。ブラウザで自由に回転できるデモと、FFmpeg・COLMAP・Ref-DGS・Brush・SuperSplatを使った制作の技術ログ。">
+  <meta property="og:title" content="お昼ごはんを、ブラウザで回せる3Dに。">
+  <meta property="og:description" content="スマホ動画からGaussian Splattingへ。実際に動かせる3Dデモと制作プロセスの記録。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.enzo-works.com/sandbox/lunch-gs/">
+  <meta property="og:image" content="https://www.enzo-works.com/sandbox/lunch-gs/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://www.enzo-works.com/sandbox/lunch-gs/">
+  <link rel="icon" href="/images/favicon.png">
+  <link rel="stylesheet" href="./log.css">
+  <script src="./log.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <a href="/" aria-label="ENZO WORKS ホーム"><img src="/images/logo.png" alt="ENZO WORKS" width="188" height="35"></a>
+    <a class="back-link" href="/#sandbox">Sandboxに戻る</a>
+  </header>
+  <main id="main">
+    <section class="intro wrap" aria-labelledby="page-title">
+      <div class="eyebrow"><span>SANDBOX / TECH LOG</span><time datetime="2026-11-27">2026.11.27</time></div>
+      <div class="intro-grid">
+        <h1 id="page-title">お昼ごはんを、<br>ブラウザで回せる<span>3Dに。</span></h1>
+        <div class="intro-copy"><p>スマホで撮った、エビフライ定食。<br>その見た目をGaussian Splattingで記録し、好きな角度から眺められるWebコンテンツにしました。</p><p>動画の切り出しからカメラ推定、学習、WebGL描画まで。使った技術と、実際に試してわかったことを残す制作ログです。</p><a href="#workflow" class="text-link">制作フローを読む</a></div>
+      </div>
+    </section>
+
+    <section class="demo-section wrap" id="demo" aria-labelledby="demo-title">
+      <div class="section-line"><h2 id="demo-title">実際に、回してみる。</h2><span>INTERACTIVE 3D</span></div>
+      <div class="viewer-shell" id="viewer-shell" aria-busy="false">
+        <img class="viewer-poster" src="./preview.jpg" width="1280" height="720" alt="Gaussian Splattingで再構成したエビフライ定食。お盆の上に、ご飯、汁物、エビフライの皿と小鉢が並ぶ。" fetchpriority="high">
+        <div class="viewer-launch" id="viewer-launch">
+          <button type="button" id="load-viewer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span>3Dを読み込む</span></button>
+          <p>約42MBを読み込みます。PCでの閲覧を推奨。</p>
+        </div>
+        <div class="viewer-loading" id="viewer-loading" hidden><span class="loader" aria-hidden="true"></span><p id="load-status" role="status" aria-live="polite">3Dデータを読み込んでいます…</p></div>
+      </div>
+      <div class="viewer-bar"><p>ドラッグで回転 / ホイール・ピンチで拡大縮小 / <kbd>R</kbd> でリセット</p><div><a href="./viewer.html" target="_blank" rel="noopener">ビューアだけで開く</a><a href="./viewer.html" download="ENZO-WORKS-Lunch-3D.html">単一HTMLを保存</a></div></div>
+      <p class="demo-note">WebGL2対応ブラウザが必要です。初回は回線・端末によって時間がかかります。読み込み後も表示されない場合は「ビューアだけで開く」をお試しください。</p>
+      <noscript><p>この3DデモにはJavaScriptが必要です。以下の技術ログはそのままお読みいただけます。</p></noscript>
+      <dl class="facts"><div><dt>再構成に使えた画像</dt><dd>163<span>枚</span></dd></div><div><dt>Web版の学習</dt><dd>15,000<span>steps</span></dd></div><div><dt>料理を構成するGaussian</dt><dd>120,500<span>個</span></dd></div><div><dt>ブラウザ描画</dt><dd>WebGL<span>2</span></dd></div></dl>
+    </section>
+
+    <div class="reading-layout wrap">
+      <aside class="contents"><p>IN THIS LOG</p><nav aria-label="記事の目次"><a href="#idea">何を3Dにするのか</a><a href="#workflow">処理フロー</a><a href="#capture">動画から画像とカメラへ</a><a href="#reconstruction">学習とWeb化の判断</a><a href="#stack">使用した技術</a><a href="#findings">結果と残った課題</a></nav></aside>
+      <article>
+        <section id="idea" class="log-section">
+          <p class="section-tag">THE EXPERIMENT</p><h2>形をつくるより、<br>見た目を記録する。</h2>
+          <p>今回の目的は、寸法の正確なCADモデルや、編集可能なポリゴンモデルをつくることではありません。食器や衣、料理の色合いを含む「その場の見た目」を、視点を動かして眺められるようにすることでした。</p>
+          <p>Gaussian Splatting（GS）は、位置・大きさ・向き・色・不透明度を持つ多数のGaussianを重ねて画像を描く表現です。複数の画像とカメラ位置から、撮影した見た目に近づくように学習します。このデモも、回転動画の再生ではなく、カメラ操作に合わせてブラウザが3Dデータを描画しています。</p>
+          <p class="pull-note">素材は、昼食をスマホで撮った約66秒の動画。専用の3Dスキャナーは使っていません。</p>
+        </section>
+
+        <section id="workflow" class="log-section">
+          <p class="section-tag">PIPELINE</p><h2>撮影からWeb表示までの流れ。</h2>
+          <p>画像とカメラ情報は共通。その後、動画の見た目を検証するRef-DGSと、Webに載せる標準GSの制作に分かれます。</p>
+          <figure class="flow" aria-labelledby="flow-caption">
+            <ol class="flow-inputs">
+              <li><span class="flow-tool">CAPTURE</span><strong>スマホ動画</strong><span>iPhone 12 Pro<br>4K / 24fps / 約66秒</span></li>
+              <li><span class="flow-tool">FFmpeg</span><strong>色変換・フレーム選別</strong><span>最初の60秒から480候補<br>鮮明な180枚を選ぶ</span></li>
+              <li><span class="flow-tool">COLMAP</span><strong>カメラ推定・歪み補正</strong><span>163枚の位置を復元<br>1566 × 880の画像</span></li>
+            </ol>
+            <div class="flow-branches">
+              <div class="flow-branch research"><p class="branch-label">見た目の検証</p><div class="flow-node"><strong>Ref-DGS</strong><span>反射表現を含むモデルを学習<br>撮影位置に近い経路で描画</span></div><div class="flow-node"><strong>SAM 2.1</strong><span>描画した料理・器・お盆の<br>シルエットを作成</span></div><p class="flow-transfer">このマスクをWeb版の点の選別にも再利用</p></div>
+              <div class="flow-branch web"><p class="branch-label">今回公開するWeb版</p><div class="flow-node"><strong>Brush</strong><span>元画像から標準GSを再学習<br>15,000 steps / SH3</span></div><div class="flow-node"><strong>対象の切り出し</strong><span>3D範囲とシルエットで点を選別<br>SplatTransformで向き・SHを変換</span></div><div class="flow-node flow-final"><strong>SuperSplat Viewer</strong><span>WebGL2で自由に回転<br>モデルごと単一HTMLへ</span></div></div>
+            </div>
+            <figcaption id="flow-caption">Ref-DGSの専用反射モデルをそのまま変換するのではなく、同じ元画像からWeb向けの標準GSを別に学習しています。マスクは背景除去のために使い、料理の色や細部を生成するものではありません。</figcaption>
+          </figure>
+        </section>
+
+        <section id="capture" class="log-section">
+          <p class="section-tag">INPUT & CAMERAS</p><h2>動画を、学習できる素材に整える。</h2>
+          <h3>HDRの色を揃え、ぶれの少ないフレームを選ぶ</h3>
+          <p>素材は3840 × 2160・24fpsのiPhone動画です。HLGの映像をFFmpegの固定HableトーンマッピングでsRGBへ変換しました。フレームごとに異なる補正を加えず、同じ基準で色を扱います。</p>
+          <p>料理が画面から外れる末尾約6秒を除き、最初の60秒を8fpsで480枚に展開。約1/3秒ごとの区間から鮮明なフレームを選び、180枚に絞りました。候補画像のサイズは1600 × 900です。</p>
+          <h3>COLMAPで「どこから撮ったか」を復元する</h3>
+          <p>COLMAP / pycolmapで画像間の特徴を対応付け、カメラの位置と向きを推定しました。180枚中163枚が登録でき、歪み補正後の画像は1566 × 880になりました。この画像群とカメラ情報が、GS学習の共通入力です。</p>
+          <dl class="inline-spec"><div><dt>登録画像</dt><dd>163 / 180枚</dd></div><div><dt>疎点群</dt><dd>17,891点</dd></div><div><dt>平均再投影誤差</dt><dd>約0.781 px</dd></div></dl>
+        </section>
+
+        <section id="reconstruction" class="log-section">
+          <p class="section-tag">RECONSTRUCTION & DELIVERY</p><h2>動画の品質と、Webで扱える形式。</h2>
+          <h3>Ref-DGSで、まず見た目を検証</h3>
+          <p>最初はRef-DGSを15,000ステップ学習し、反射の見た目を含めた再構成を確認しました。撮影位置に近い周回経路で描画し、料理とお盆を切り出しています。</p>
+          <p>Ref-DGSの専用反射ネットワークは、通常のGS用PLYを読み込むだけでは再現できません。Web向けに見た目を近似する方法も試しましたが、自由に回転させるとにじみが目立ったため、公開版には採用しませんでした。</p>
+          <h3>元画像からBrushでWeb用GSをつくる</h3>
+          <p>Web版は同じ画像群からBrushで再学習しました。142枚を学習、21枚を確認用に分離し、15,000ステップ、SH次数3で出力しています。SHは視点によって変わる色を表す係数です。Ref-DGSと同じ反射表現になる、という意味ではありません。</p>
+          <p>全景モデルは231,421個のGaussian。料理の3D範囲と、Ref-DGS描画から作ったSAMのシルエットを使って背景の点を取り除き、120,500個にしました。SplatTransformでは位置だけでなく、Gaussianの回転とSHもまとめて向きを変換しています。</p>
+          <h3>既存のWebGLレンダラーを使い、単一HTMLへ</h3>
+          <p>描画には公式のSuperSplat Viewerを採用。WebGL2と高精度描画を有効にし、SH3を保持した非圧縮PLYを読み込みます。レンダラーをスクラッチでつくるのではなく、既存実装の読み込み・描画・操作機能を利用しました。</p>
+          <p>約28.4MBのモデルをBase64で埋め込み、JavaScript・CSS・設定・ライセンスも含めると、配布用HTMLは約42.1MBになりました。このページでは、記事を読むだけで大きなデータを取得しないよう、ボタンを押してから読み込みます。</p>
+        </section>
+
+        <section id="stack" class="log-section">
+          <p class="section-tag">TECH STACK</p><h2>使った技術と、それぞれの役割。</h2>
+          <div class="table-scroll"><table><caption>今回の制作環境。リンクは各ツールの公式情報です。</caption><thead><tr><th scope="col">ツール・技術</th><th scope="col">今回の用途</th></tr></thead><tbody>
+            <tr><th scope="row"><a href="https://ffmpeg.org/">FFmpeg</a></th><td>動画のフレーム抽出と、HLGからsRGBへの色変換。</td></tr>
+            <tr><th scope="row"><a href="https://github.com/colmap/colmap">COLMAP / pycolmap 4.2.1</a></th><td>特徴点の対応付け、カメラ推定、画像の歪み補正。</td></tr>
+            <tr><th scope="row"><a href="https://github.com/njfan/Ref-DGS">Ref-DGS</a></th><td>反射表現を含めた3D再構成と動画描画の検証。</td></tr>
+            <tr><th scope="row"><a href="https://github.com/facebookresearch/sam2">SAM 2.1 Hiera Small</a></th><td>描画画像から料理・器・お盆のマスクを作成。</td></tr>
+            <tr><th scope="row"><a href="https://github.com/ArthurBrussee/brush/releases/tag/v0.3.0">Brush v0.3.0</a></th><td>元画像とカメラ情報から、Web互換の標準GSを学習。</td></tr>
+            <tr><th scope="row"><a href="https://github.com/playcanvas/splat-transform">SplatTransform 3.12.0</a></th><td>Gaussianの座標・回転・SHをまとめて向き補正。</td></tr>
+            <tr><th scope="row"><a href="https://github.com/playcanvas/supersplat-viewer">SuperSplat Viewer 1.44.0</a><small>PlayCanvas Engine 2.24.3 / WebGL2</small></th><td>ブラウザでの描画、視点操作、単一HTMLへのパッケージ化。</td></tr>
+          </tbody></table></div>
+          <p class="small-note">学習環境はWindows / GeForce RTX 3060（VRAM 12GB）。Ref-DGSはPyTorch・CUDA環境、Brushは公式Windows版を使用しました。元の動画・画像・カメラ情報と、各段階の学習成果は分けて保持しています。</p>
+        </section>
+
+        <section id="findings" class="log-section">
+          <p class="section-tag">OBSERVATIONS</p><h2>できたこと。まだ難しいこと。</h2>
+          <div class="findings"><div><h3>実写らしさを、動かして見られる</h3><p>料理の配置、食器の柄、衣や野菜の色合いを持った3D表現を、スマホ動画からつくれました。モデルを軽量なポリゴンへ置き換えず、GSのままブラウザ上で扱っています。</p></div><div><h3>撮影していないものは、戻らない</h3><p>器の縁や細かい料理の質感にはぼけが残ります。撮影の少ない角度、底面、隠れた部分は特に不安定です。学習ステップや表示解像度を増やすだけで、写っていない細部が正しく復元されるわけではありません。</p></div></div>
+          <p>今回は見た目の記録としての実験です。寸法精度や、照明を変えたときの物理的な正しさは検証していません。また、確認用画像も同じ動画の近接フレームなので、別の撮影条件に対する再現性を示すものではありません。</p>
+          <p class="closing">次に詰めたいのは、撮影段階でのぶれ・露出・角度の揃え方と、Web配信時のデータ容量。入力から表示までを一つの工程として整えることで、使いどころが見えてきそうです。</p>
+        </section>
+        <footer class="article-footer"><p>制作・記録：ENZO WORKS<br>素材：自社撮影のエビフライ定食の動画</p><a href="#demo" class="text-link">3Dデモに戻る</a></footer>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer wrap"><a href="/#sandbox">ENZO WORKS / Sandbox</a><span>© 2026 ENZO WORKS</span></footer>
+</body>
+</html>

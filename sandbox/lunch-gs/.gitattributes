@@ -1,0 +1,2 @@
+# Generated, self-contained viewer: preserve bytes and avoid huge vendor-code diffs.
+viewer.html -text -diff -whitespace

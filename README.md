@@ -8,6 +8,12 @@ Vercel本番（`https://www.enzo-works.com`）と連携しているリポジト�
 
 廃屋探索後は全8階層の廊下へ進みます。僧侶を調べて左右の文章を読み、人形の絵に沿う通路の奥まで歩くと次の階層へ進みます。誤答時は夫婦の影の演出とゲームオーバー、再試行は廊下の第一階層からです。8問連続正解で最終玄関・エンディング・クレジットへ接続します。問題文と正誤は `sandbox/utsuro/dist/corridor-choices.js` に集約しています。
 
+## エビフライ定食のGaussian Splatting技術ログ
+
+`/sandbox/lunch-gs/` に、操作できるWebGL2デモと制作ログを掲載しています。トップページのSandboxから移動できます。記事には撮影・画像抽出・カメラ推定・Ref-DGSでの検証・BrushでのWeb用再学習・切り出し・Web表示のフロー図と、使用ツールを記載しています。
+
+`sandbox/lunch-gs/viewer.html` はモデル・描画コード・設定・ライセンスを含む単一HTML（約42MB）。記事を開くだけでは取得せず、「3Dを読み込む」を選ぶと読み込みます。動画比較はありません。制作素材や学習用フォルダは公開対象に含めません。
+
 ## チャットの運用
 
 - Vercelの `CHATBOT_GEMINI_API_KEY` にGemini APIキーを設定します。`CHATBOT_GEMINI_MODEL` は任意で、未設定時は `gemini-2.5-flash` を使います。
