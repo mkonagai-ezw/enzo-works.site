@@ -35,9 +35,19 @@
         <img src="./pipeline.svg" alt="映像から骨格を推定し、キャラクターへ動きを移して、髪や服の揺れを加える工程の模式図" width="1200" height="440" fetchpriority="high">
         <figcaption>処理の考え方を示す模式図です。元映像や推定結果のフレームではありません。</figcaption>
       </figure>
+      <section class="motion-demo" id="motion-demo" aria-labelledby="motion-title">
+        <h2 id="motion-title">3方向から見る、キャラクターの動き。</h2>
+        <div class="angle-labels" aria-hidden="true"><span>正面</span><span>側面</span><span>斜め45度</span></div>
+        <video controls playsinline muted preload="none" poster="./video-poster.jpg" width="1920" height="540" aria-label="正面・側面・斜め45度を並べたキャラクターの全編アニメーション。約41秒、音声なし。" aria-describedby="motion-caption">
+          <source src="./character-three-views-silent.mp4" type="video/mp4">
+          <p>動画を再生できない場合は、<a href="./character-three-views-silent.mp4">無音の3方向動画を開く</a>からご覧ください。</p>
+        </video>
+        <p class="video-caption" id="motion-caption">左から正面・側面・斜め45度。同じモーションを同期して表示しています。約41秒・30fps・音声なし。スマートフォンでは横向き・全画面表示がおすすめです。</p>
+        <p class="video-credit">キャラクター：VRM1_Constraint_Twist_Sample / © 2022 pixiv Inc.　<a href="./character-three-views-silent.mp4" target="_blank" rel="noopener">動画だけで開く（別タブ）</a></p>
+      </section>
       <aside class="publication-note" aria-labelledby="publication-title">
         <h2 id="publication-title">この技術ログの公開構成について</h2>
-        <p>元動画の映像・音源・振付などの権利関係に配慮し、本記事では元映像や音源、制作した比較動画・再現アニメーションの掲載、モーションデータの配布は行っていません。元動画はリンクで紹介し、処理工程と検証で得られた知見を中心に公開しています。</p>
+        <p>元映像・音源の転載を避けるため、掲載動画は推定した動きを3Dキャラクターへ適用した無音の検証映像とし、元動画との比較映像は含めていません。元動画は以下のリンクで紹介しています。本記事は処理工程と検証結果を記録する技術デモであり、元の振付をENZO WORKSの創作として紹介するものではありません。モーションデータは配布していません。</p>
         <a href="https://www.youtube.com/watch?v=oihGlQC3c0A" target="_blank" rel="noopener noreferrer">実験に使用した元動画をYouTubeで見る（別タブ）</a>
       </aside>
       <dl class="facts">
