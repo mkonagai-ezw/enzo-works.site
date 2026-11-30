@@ -14,6 +14,12 @@ Vercel本番（`https://www.enzo-works.com`）と連携しているリポジト�
 
 `sandbox/lunch-gs/viewer.html` はモデル・描画コード・設定・ライセンスを含む単一HTML（約42MB）。記事を開くだけでは取得せず、「3Dを読み込む」を選ぶと読み込みます。動画比較はありません。制作素材や学習用フォルダは公開対象に含めません。
 
+## RGB MoCapの技術ログ
+
+`/sandbox/rgb-mocap/` に、GEM-Xの全身推定・VRMへのリターゲット・Spring Boneの二次動作・FBX再読み込み検証を記録しています。トップページのSandboxから移動できます。
+
+権利関係への配慮から、元動画はYouTubeへの通常リンクのみ掲載。元映像・音源・比較動画・再現アニメーション・モーションデータは公開対象に含めません。`pipeline.svg` は独自の処理模式図で、映像や推定データを使用していません。実験素材は `RGBMocap/` に保持し、この記事のデプロイへ追加しないでください。
+
 ## チャットの運用
 
 - Vercelの `CHATBOT_GEMINI_API_KEY` にGemini APIキーを設定します。`CHATBOT_GEMINI_MODEL` は任意で、未設定時は `gemini-2.5-flash` を使います。

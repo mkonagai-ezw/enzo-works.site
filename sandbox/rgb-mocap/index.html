@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>1本の動画から、キャラクターの動きへ｜ENZO WORKS 技術ログ</title>
+  <meta name="description" content="RGB MoCapとGEM-Xで動画から全身モーションを推定し、VRMキャラクターへ適用。髪・服の揺れ、3方向での検証、指先や接地に残った課題をまとめた技術ログ。">
+  <meta property="og:title" content="1本の動画から、キャラクターの動きへ。">
+  <meta property="og:description" content="全身推定・リターゲット・揺れ物の計算をつなぐ、ENZO WORKSのモーションキャプチャ実験。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.enzo-works.com/sandbox/rgb-mocap/">
+  <meta property="og:image" content="https://www.enzo-works.com/images/logo.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://www.enzo-works.com/sandbox/rgb-mocap/">
+  <link rel="icon" href="/images/favicon.png">
+  <link rel="stylesheet" href="./log.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <a href="/" aria-label="ENZO WORKS ホーム"><img src="/images/logo.png" alt="ENZO WORKS" width="188" height="35"></a>
+    <a class="back-link" href="/#sandbox">Sandboxに戻る</a>
+  </header>
+  <main id="main">
+    <section class="intro wrap" aria-labelledby="page-title">
+      <div class="eyebrow"><span>SANDBOX / TECH LOG</span><time datetime="2026-11-30">2026.11.30</time></div>
+      <div class="intro-grid">
+        <h1 id="page-title">1本の動画から、<br>キャラクターの<span>動きへ。</span></h1>
+        <div class="intro-copy"><p>専用のスーツを使わずに、映像の中の動きを3Dキャラクターへ移せるのか。RGB MoCapを使い、全身の推定から髪・服の揺れまで試しました。</p><p>約41秒のダンスを全編処理して見えてきた、使える部分と、まだ手を入れたい部分。その制作と検証の記録です。</p><a class="text-link" href="#workflow">処理フローを読む</a></div>
+      </div>
+    </section>
+
+    <div class="wrap overview">
+      <figure class="cover">
+        <img src="./pipeline.svg" alt="映像から骨格を推定し、キャラクターへ動きを移して、髪や服の揺れを加える工程の模式図" width="1200" height="440" fetchpriority="high">
+        <figcaption>処理の考え方を示す模式図です。元映像や推定結果のフレームではありません。</figcaption>
+      </figure>
+      <aside class="publication-note" aria-labelledby="publication-title">
+        <h2 id="publication-title">この技術ログの公開構成について</h2>
+        <p>元動画の映像・音源・振付などの権利関係に配慮し、本記事では元映像や音源、制作した比較動画・再現アニメーションの掲載、モーションデータの配布は行っていません。元動画はリンクで紹介し、処理工程と検証で得られた知見を中心に公開しています。</p>
+        <a href="https://www.youtube.com/watch?v=oihGlQC3c0A" target="_blank" rel="noopener noreferrer">実験に使用した元動画をYouTubeで見る（別タブ）</a>
+      </aside>
+      <dl class="facts">
+        <div><dt>処理したモーション</dt><dd>41.07<span>秒</span></dd></div>
+        <div><dt>出力フレーム</dt><dd>1,232<span>/ 30fps</span></dd></div>
+        <div><dt>揺れを追加したボーン</dt><dd>57<span>本</span></dd></div>
+        <div><dt>検証用の視点</dt><dd>3<span>方向</span></dd></div>
+      </dl>
+    </div>
+
+    <div class="reading-layout wrap">
+      <aside class="contents"><p>IN THIS LOG</p><nav aria-label="記事の目次"><a href="#experiment">今回試したこと</a><a href="#workflow">処理フロー</a><a href="#physics">髪と服の揺れ</a><a href="#validation">3方向での検証</a><a href="#findings">結果と残った課題</a><a href="#setup">適用先のモデル</a><a href="#references">使用技術と出典</a></nav></aside>
+      <article>
+        <section id="experiment" class="log-section">
+          <p class="section-tag">THE EXPERIMENT</p><h2>映像の動きを、<br>編集できるアニメーションに。</h2>
+          <p>きっかけは、Windows上で動画からモーションを推定できる「RGB MoCap」。短いダンス動画を入力し、推定した骨格の動きを別のキャラクターへ適用するところまで試しました。</p>
+          <p>今回使った推定モデルはGEM-X。保存した全身モーションに接地補正を適用し、VRM 1.0の公式サンプルモデルへリターゲットしました。リターゲットとは、腰・腕・脚などの対応する骨を結び付け、異なる骨格へ動きを移す処理です。</p>
+          <p>さらに髪・袖・服の裾へ揺れを加え、Blenderでの編集用データとFBXを作成。正面・側面・斜め45度の描画を元映像と並べた比較動画を、手元での検証に使用しました。</p>
+          <p class="pull-note">入力は1本の動画。3方向のビューは、推定後の3Dキャラクターを別の位置から描画したものです。複数カメラで撮影した実測データではありません。</p>
+        </section>
+
+        <section id="workflow" class="log-section">
+          <p class="section-tag">PIPELINE</p><h2>全身推定から、書き出しまで。</h2>
+          <ol class="pipeline">
+            <li><span class="step-label">INPUT</span><h3>動画を処理用に整える</h3><p>縦向きの元動画を30fpsに揃え、全編を処理対象にしました。最終出力は1,232フレーム、約41.07秒です。</p></li>
+            <li><span class="step-label">RGB MoCap / GEM-X</span><h3>全身の動きと接地を推定する</h3><p>固定カメラとして全身モーションを推定。SOMAの77ボーンを扱うNative77形式の結果に接地補正を適用し、後段へ渡しました。</p></li>
+            <li><span class="step-label">RETARGET</span><h3>VRMキャラクターへ動きを移す</h3><p>保存済みの補正モーションから、Humanoidの骨の対応に沿ってキャラクターを動かします。この工程では元動画の推定をやり直していません。</p></li>
+            <li><span class="step-label">SPRING BONE</span><h3>髪・袖・裾の二次動作を加える</h3><p>体の動きに遅れて追従する揺れを計算し、ボーンのキーとして記録します。全身モーションと揺れ物を分けて調整しました。</p></li>
+            <li><span class="step-label">BLENDER / FBX</span><h3>書き出して、別の視点で確認する</h3><p>編集用シーンとFBXを保存。正面・側面・斜めの3方向で動きを確認し、FBXを再読み込みして書き出し前後の骨の位置も照合しました。</p></li>
+          </ol>
+          <p class="small-note">Windows / NVIDIA GeForce RTX 3060（12GB）で実行。記録されたGEM-Xの再構成処理は約20分34秒です。リターゲット・物理計算・描画・調整を含む総制作時間ではなく、この1本・この環境での実測値です。</p>
+        </section>
+
+        <section id="physics" class="log-section">
+          <p class="section-tag">SECONDARY MOTION</p><h2>体が動くだけでは、<br>髪や服は自然に揺れない。</h2>
+          <p>全身の推定結果には、そのキャラクター固有の髪や服の動きは含まれません。今回はモデルに設定されたVRM 1.0のSpring Boneを使い、22チェーン・13コライダーを基に揺れを計算しました。</p>
+          <dl class="inline-spec"><div><dt>髪</dt><dd>47ボーン</dd></div><div><dt>Tシャツの裾</dt><dd>6ボーン</dd></div><div><dt>袖</dt><dd>4ボーン</dd></div></dl>
+          <p>計算は60Hz。開始姿勢で2秒間安定させてから全編をシミュレーションし、30fpsのアニメーションへ焼き込みました。再生先で同じ物理計算を走らせなくても、記録した揺れを再生できます。</p>
+          <p>ダンス向けに減衰を調整し、揺れ物のキーだけに前後を含む5フレームの平滑化を適用。体の既存アニメーションキーは維持しています。表情や口パクは今回追加していません。</p>
+          <p class="pull-note">これはボーンを揺らす二次動作です。布の全頂点を解くクロスシミュレーションではなく、髪と服の接触や貫通を完全に解決するものでもありません。</p>
+        </section>
+
+        <section id="validation" class="log-section">
+          <p class="section-tag">VALIDATION</p><h2>正面で見える動きと、<br>横からわかる違和感。</h2>
+          <div class="views"><div><h3>正面</h3><p>腕の広がり、左右のタイミング、全身のシルエットを確認。</p></div><div><h3>側面</h3><p>膝の上がり方、上体の傾き、足と床の位置関係を確認。</p></div><div><h3>斜め45度</h3><p>腕や脚の前後関係と、髪・服の揺れを立体的に確認。</p></div></div>
+          <p>比較用の表示ではキャラクターの水平位置に追従し、画面中央に収めました。一方、単体の編集用データとFBXには元の移動を保持しています。比較のための見せ方と、実際のアニメーションデータを分けています。</p>
+          <h3>FBXの再読み込みで、書き出しを検証</h3>
+          <p>Blender 4.5でFBXを再読み込みし、1・451・617・901・1,232フレームの全ボーン位置を照合しました。照合したフレームでの最大位置差は約0.0000032m。インポート時のAnimation Offsetは0に揃えています。</p>
+          <p class="small-note">この数値は書き出し前後のデータ一致を確認するものです。元の人物の動きをこの精度で復元できた、という意味ではありません。また、全フレームの完全一致を検証したものでもありません。</p>
+        </section>
+
+        <section id="findings" class="log-section">
+          <p class="section-tag">FINDINGS & LIMITS</p><h2>全身の動きはつながった。<br>細部には、まだ手が必要。</h2>
+          <div class="findings"><div><h3>できたこと</h3><p>約41秒の全編をキャラクターへ適用し、髪・袖・裾の二次動作まで一つのアニメーションとして保存できました。映像から編集可能な3Dデータへつなぐ工程を、手元のPCで確認できたのが今回の成果です。</p></div><div><h3>残ったこと</h3><p>指先は元の動きに十分追従せず、脚を高く上げる動きにも再現不足が残りました。元の推定誤差は、別のキャラクターへ移しただけでは解消しません。</p></div></div>
+          <h3>指専用の推定を足しても、それだけでは解決しない</h3>
+          <p>一連の試行では指専用モデルの追加も試しましたが、期待した追従には届きませんでした。手が小さく写ること、速い動きや遮蔽など、入力側の条件も切り分ける必要があります。今回の完成データを「指先まで高精度に再現した結果」とは扱っていません。</p>
+          <h3>見えない部分と体格差をどう扱うか</h3>
+          <p>単眼映像では奥行きや隠れた関節を推定に頼ります。スカートに隠れる脚などは特に判断しにくく、キャラクターとの体格差も見た目や接地に影響します。接地補正を使っても、最終的には足滑り・膝・腕の軌道を個別に確認し、必要に応じて直す工程が残ります。</p>
+          <p class="closing">次に詰めたいのは、手指が十分な大きさで写る入力と、接地・膝の補正。公開利用できる条件を整えた自社撮影素材でも検証し、入力条件による違いを比較していきたいと考えています。</p>
+        </section>
+
+        <section id="setup" class="log-section">
+          <p class="section-tag">CHARACTER SETUP</p><h2>どんなモデルなら、動きを移せる？</h2>
+          <p>まず必要なのは、メッシュにスキニングされた人型の骨格と、腰・背骨・頭・腕・脚を対応付けられる構成です。初期姿勢や骨の向き、スケールも揃えます。「Humanoidだから何も調整せず同じ見た目になる」というわけではありません。</p>
+          <p>今回のFBXは、使用したモデルと骨格に対する全身・揺れ物のキーを含みます。別のモデルへ体の動きを移しても、髪や服の独自ボーンまでは自動で対応しません。移動先のモデルに合わせて、揺れ物の設定や焼き込みを行う必要があります。</p>
+          <p>この実験で確認したのはBlenderでの書き出しと再読み込みです。UnityやUnreal Engineを含む、あらゆるHumanoid環境での互換性を検証したものではありません。</p>
+        </section>
+
+        <section id="references" class="log-section">
+          <p class="section-tag">TOOLS & SOURCES</p><h2>使用した技術と出典。</h2>
+          <ul class="references">
+            <li><a href="https://github.com/toyxyz/toyxyz_RGBMocap">RGB MoCap / toyxyz</a><span>動画からのモーション推定、接地補正、Native77リターゲット。</span></li>
+            <li><a href="https://github.com/NVlabs/GEM-X">GEM-X / NVIDIA</a><span>SOMAを使った全身の3D姿勢推定。今回使用した推定モデル。</span></li>
+            <li><a href="https://github.com/vrm-c/vrm-specification/tree/master/samples/VRM1_Constraint_Twist_Sample">VRM1_Constraint_Twist_Sample v1.0.1</a><span>検証に使用した公式サンプルキャラクター。作者：pixiv Inc. / © 2022 pixiv Inc.</span></li>
+            <li><a href="https://vrm.dev/licenses/1.0/">VRM Public License 1.0</a><span>キャラクターはライセンス本文とモデル内の個別設定に従って利用。</span></li>
+            <li><a href="https://www.blender.org/">Blender</a><span>揺れ物のアニメーション記録、比較用描画、FBXの再読み込み検証。</span></li>
+            <li><a href="https://www.youtube.com/watch?v=oihGlQC3c0A" target="_blank" rel="noopener noreferrer">実験に使用した元動画（YouTube・別タブ）</a><span>本サイトではリンクのみ紹介しています。</span></li>
+          </ul>
+          <p class="small-note">本記事はENZO WORKSによる独立した技術検証の記録です。元動画の制作者や各ツール・モデルの提供者との提携、協賛、推奨を示すものではありません。</p>
+        </section>
+        <footer class="article-footer"><p>制作・検証・記録：ENZO WORKS</p><a href="#main">記事の先頭へ</a></footer>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer wrap"><a href="/#sandbox">ENZO WORKS / Sandbox</a><span>© 2026 ENZO WORKS</span></footer>
+</body>
+</html>
