@@ -35,6 +35,14 @@
         <img src="./pipeline.svg" alt="映像から骨格を推定し、キャラクターへ動きを移して、髪や服の揺れを加える工程の模式図" width="1200" height="440" fetchpriority="high">
         <figcaption>処理の考え方を示す模式図です。元映像や推定結果のフレームではありません。</figcaption>
       </figure>
+      <aside class="publication-note" aria-labelledby="publication-title">
+        <h2 id="publication-title">この技術ログの公開構成について</h2>
+        <p>掲載動画は、元動画から推定した動きを3Dキャラクターへ適用した無音の検証映像です。元映像・音源を含む比較動画は掲載せず、元動画はYouTubeのサムネイルとリンクで紹介しています。本記事は処理工程と検証結果を記録する技術デモであり、元の振付をENZO WORKSの創作として紹介するものではありません。モーションデータは配布していません。</p>
+        <a class="source-video-card" href="https://www.youtube.com/watch?v=oihGlQC3c0A" target="_blank" rel="noopener noreferrer">
+          <img src="https://i.ytimg.com/vi/oihGlQC3c0A/hqdefault.jpg" alt="実験に使用した元動画のYouTubeサムネイル" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
+          <span class="source-video-copy"><span class="source-video-label">実験に使用した元動画</span><strong>YouTubeで見る（別タブ）</strong><span class="source-video-description">サムネイルをクリックすると元動画が開きます。</span></span>
+        </a>
+      </aside>
       <section class="motion-demo" id="motion-demo" aria-labelledby="motion-title">
         <h2 id="motion-title">3方向から見る、キャラクターの動き。</h2>
         <div class="angle-labels" aria-hidden="true"><span>正面</span><span>側面</span><span>斜め45度</span></div>
@@ -45,11 +53,6 @@
         <p class="video-caption" id="motion-caption">左から正面・側面・斜め45度。同じモーションを同期して表示しています。約41秒・30fps・音声なし。スマートフォンでは横向き・全画面表示がおすすめです。</p>
         <p class="video-credit">キャラクター：VRM1_Constraint_Twist_Sample / © 2022 pixiv Inc.　<a href="./character-three-views-silent.mp4" target="_blank" rel="noopener">動画だけで開く（別タブ）</a></p>
       </section>
-      <aside class="publication-note" aria-labelledby="publication-title">
-        <h2 id="publication-title">この技術ログの公開構成について</h2>
-        <p>元映像・音源の転載を避けるため、掲載動画は推定した動きを3Dキャラクターへ適用した無音の検証映像とし、元動画との比較映像は含めていません。元動画は以下のリンクで紹介しています。本記事は処理工程と検証結果を記録する技術デモであり、元の振付をENZO WORKSの創作として紹介するものではありません。モーションデータは配布していません。</p>
-        <a href="https://www.youtube.com/watch?v=oihGlQC3c0A" target="_blank" rel="noopener noreferrer">実験に使用した元動画をYouTubeで見る（別タブ）</a>
-      </aside>
       <dl class="facts">
         <div><dt>処理したモーション</dt><dd>41.07<span>秒</span></dd></div>
         <div><dt>出力フレーム</dt><dd>1,232<span>/ 30fps</span></dd></div>
@@ -124,7 +127,7 @@
             <li><a href="https://github.com/vrm-c/vrm-specification/tree/master/samples/VRM1_Constraint_Twist_Sample">VRM1_Constraint_Twist_Sample v1.0.1</a><span>検証に使用した公式サンプルキャラクター。作者：pixiv Inc. / © 2022 pixiv Inc.</span></li>
             <li><a href="https://vrm.dev/licenses/1.0/">VRM Public License 1.0</a><span>キャラクターはライセンス本文とモデル内の個別設定に従って利用。</span></li>
             <li><a href="https://www.blender.org/">Blender</a><span>揺れ物のアニメーション記録、比較用描画、FBXの再読み込み検証。</span></li>
-            <li><a href="https://www.youtube.com/watch?v=oihGlQC3c0A" target="_blank" rel="noopener noreferrer">実験に使用した元動画（YouTube・別タブ）</a><span>本サイトではリンクのみ紹介しています。</span></li>
+            <li><a href="https://www.youtube.com/watch?v=oihGlQC3c0A" target="_blank" rel="noopener noreferrer">実験に使用した元動画（YouTube・別タブ）</a><span>本サイトではYouTubeのサムネイルとリンクで紹介しています。</span></li>
           </ul>
           <p class="small-note">本記事はENZO WORKSによる独立した技術検証の記録です。元動画の制作者や各ツール・モデルの提供者との提携、協賛、推奨を示すものではありません。</p>
         </section>
