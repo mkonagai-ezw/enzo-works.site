@@ -16,7 +16,7 @@
     <link rel="icon" href="images/favicon.png">
     <link rel="apple-touch-icon" href="images/favicon.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=toaruie-3">
+    <link rel="stylesheet" href="style.css?v=sandbox-cards-1">
     <link rel="stylesheet" href="hero.css">
 </head>
 <body>
@@ -152,80 +152,67 @@
         </div>
     </section>
 
-    <section id="sandbox" class="section">
-    <div class="container">
-        <h2 class="section-title">Sandbox</h2>
-        <p class="section-subtitle">気が向くまま作ったモノたち、ENZO WORKSの砂場です。</p>
-
-            <div class="sandbox-accordion">
-                <div class="sandbox-item" id="rgb-mocap-log">
-                    <button class="sandbox-accordion-header">
-                        <span class="sandbox-accordion-title">1本の動画からキャラクターへ｜RGB MoCap技術ログ</span>
-                        <span class="sandbox-accordion-icon"><i class="fa-solid fa-chevron-down"></i></span>
-                    </button>
-                    <div class="sandbox-accordion-body" style="display: none;">
-                        <div class="sandbox-project">
-                            <a href="/sandbox/rgb-mocap/" aria-label="RGB MoCapの制作・検証ログを開く">
-                                <img src="/sandbox/rgb-mocap/pipeline.svg" alt="動画から骨格推定、リターゲット、髪や服の揺れへ進む処理の模式図" width="1200" height="440" loading="lazy" style="display:block;width:100%;max-width:760px;height:auto;margin:0 auto 24px;border-radius:12px;">
-                            </a>
-                            <h3 class="project-name">1本の動画から、キャラクターの動きへ。</h3>
-                            <p style="color:#e0e0e0;line-height:1.8;margin-bottom:24px;">RGB MoCapとGEM-Xで全身の動きを推定し、VRMキャラクターへ適用。髪・服の揺れ、3方向からの検証、指先や接地に残った課題までをまとめた技術ログです。</p>
-                            <a href="/sandbox/rgb-mocap/" class="main-btn"><span>制作・検証ログを読む</span></a>
-                            <p style="color:#aaa;font-size:14px;margin-top:18px;">正面・側面・斜め45度を並べた、約41秒の無音キャラクター動画を掲載。元映像・音源は含めず、元動画はリンクで紹介しています。</p>
+    <section id="sandbox" class="section" aria-labelledby="sandbox-title">
+        <div class="container">
+            <h2 class="section-title" id="sandbox-title">Sandbox</h2>
+            <p class="section-subtitle">ゲーム、3D、AI。つくって試したものを、ここに。</p>
+            <div class="sandbox-grid">
+                <article class="sandbox-card" id="rgb-mocap-log">
+                    <a class="sandbox-card-link" href="/sandbox/rgb-mocap/" aria-labelledby="mocap-card-title">
+                        <div class="sandbox-card-image"><img src="/sandbox/rgb-mocap/card-preview.jpg" alt="動画から推定した動きで踊る3Dキャラクター" width="960" height="540" loading="lazy"></div>
+                        <div class="sandbox-card-body">
+                            <p class="sandbox-card-category">技術ログ <span>AI × MOTION</span></p>
+                            <h3 id="mocap-card-title">1本の動画から、<br>キャラクターの動きへ。</h3>
+                            <p class="sandbox-card-description">動画から全身の動きを推定し、髪や服の揺れまで。3方向のキャラクター動画と制作の記録。</p>
+                            <div class="sandbox-card-footer"><span class="sandbox-card-meta">RGB MoCap / 41秒のデモ</span><span class="sandbox-card-action">動画と技術ログを見る</span></div>
                         </div>
-                    </div>
-                </div>
-                <div class="sandbox-item" id="lunch-gs-log">
-                    <button class="sandbox-accordion-header">
-                        <span class="sandbox-accordion-title">お昼ごはんを3Dに｜Gaussian Splatting技術ログ</span>
-                        <span class="sandbox-accordion-icon"><i class="fa-solid fa-chevron-down"></i></span>
-                    </button>
-                    <div class="sandbox-accordion-body" style="display: none;">
-                        <div class="sandbox-project">
-                            <a href="/sandbox/lunch-gs/" aria-label="エビフライ定食の3Dデモと制作ログを開く">
-                                <img src="/sandbox/lunch-gs/preview.jpg" alt="スマホ動画からGaussian Splattingで再構成したエビフライ定食" width="1280" height="720" loading="lazy" style="display:block;width:100%;max-width:760px;height:auto;margin:0 auto 24px;border-radius:12px;">
-                            </a>
-                            <h3 class="project-name">スマホ動画から、ブラウザで回せる3Dへ。</h3>
-                            <p style="color:#e0e0e0;line-height:1.8;margin-bottom:24px;">お昼ごはんのエビフライ定食をGaussian Splattingで3D化。自由に動かせるWebGLデモと、撮影・カメラ推定・学習・Web表示までの処理フロー、使用技術をまとめた制作ログです。</p>
-                            <a href="/sandbox/lunch-gs/" class="main-btn"><span>3Dデモと技術ログを見る</span></a>
-                            <p style="color:#aaa;font-size:.85rem;margin-top:18px;">記事はそのまま閲覧できます。3Dデモは操作時に約42MBを読み込みます。WebGL2対応ブラウザ・PC推奨。</p>
+                    </a>
+                </article>
+                <article class="sandbox-card" id="lunch-gs-log">
+                    <a class="sandbox-card-link" href="/sandbox/lunch-gs/" aria-labelledby="lunch-card-title">
+                        <div class="sandbox-card-image"><img src="/sandbox/lunch-gs/preview.jpg" alt="3Dに再構成したエビフライ定食" width="1280" height="720" loading="lazy"></div>
+                        <div class="sandbox-card-body">
+                            <p class="sandbox-card-category">触れる3D <span>GAUSSIAN SPLATTING</span></p>
+                            <h3 id="lunch-card-title">お昼ごはんを、<br>ブラウザで回せる3Dに。</h3>
+                            <p class="sandbox-card-description">スマホで撮ったエビフライ定食を3D化。自由に回せるデモと、撮影からWeb表示までの技術ログ。</p>
+                            <div class="sandbox-card-footer"><span class="sandbox-card-meta">PC推奨 / デモ読込 約42MB</span><span class="sandbox-card-action">3Dを動かしてみる</span></div>
                         </div>
-                    </div>
-                </div>
-                <div class="sandbox-item" id="toaru-ie-game">
-                    <button class="sandbox-accordion-header">
-                        <span class="sandbox-accordion-title">とある家｜3Dホラー探索ゲーム</span>
-                        <span class="sandbox-accordion-icon"><i class="fa-solid fa-chevron-down"></i></span>
-                    </button>
-                    <div class="sandbox-accordion-body" style="display: none;">
-                        <div class="sandbox-project">
-                            <a href="/sandbox/toaru-ie/" target="_blank" rel="noopener noreferrer" aria-label="とある家を別タブで開く">
-                                <img src="/sandbox/toaru-ie/cover-toaruie-v3.jpg" alt="とある家 — 竹藪に囲まれた廃屋を描いた3Dホラーゲームのキービジュアル" width="1280" height="720" loading="lazy" style="display:block;width:100%;max-width:760px;height:auto;margin:0 auto 24px;border-radius:12px;">
-                            </a>
-                            <h3 class="project-name">とある家</h3>
-                            <p style="color:#e0e0e0;line-height:1.8;margin-bottom:24px;">竹藪に囲まれた、日本の古い廃屋。懐中電灯を手に、誰もいないはずの家を探索する3Dホラーゲームです。</p>
-                            <a href="/sandbox/toaru-ie/" target="_blank" rel="noopener noreferrer" class="main-btn"><span>別タブでゲームを遊ぶ</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-                            <p style="color:#aaa;font-size:.85rem;margin-top:18px;">無料・登録不要。スマホ・PC対応、ダウンロード（DL）不要のブラウザゲームです。スマホは横向き、イヤホンでのプレイがおすすめです。初回の読み込みには少し時間がかかります。</p>
+                    </a>
+                </article>
+                <article class="sandbox-card" id="toaru-ie-game">
+                    <a class="sandbox-card-link" href="/sandbox/toaru-ie/" target="_blank" rel="noopener noreferrer" aria-labelledby="house-card-title" aria-describedby="house-card-action">
+                        <div class="sandbox-card-image"><img src="/sandbox/toaru-ie/cover-toaruie-v3.jpg" alt="竹藪に囲まれた不気味な廃屋" width="1280" height="720" loading="lazy"></div>
+                        <div class="sandbox-card-body">
+                            <p class="sandbox-card-category">ブラウザゲーム <span>3D HORROR</span></p>
+                            <h3 id="house-card-title">とある家</h3>
+                            <p class="sandbox-card-description">懐中電灯を手に、誰もいないはずの廃屋へ。手がかりを集めて進む3Dホラー探索ゲーム。</p>
+                            <div class="sandbox-card-footer"><span class="sandbox-card-meta">無料・登録不要 / スマホ・PC</span><span class="sandbox-card-action" id="house-card-action">ゲームを遊ぶ（別タブ）</span></div>
                         </div>
-                    </div>
-                </div>
-                <div class="sandbox-item">
-                    <button class="sandbox-accordion-header">
-                        <span class="sandbox-accordion-title">政治家になろう！ — 総理をめざすブラウザゲーム</span>
-                        <span class="sandbox-accordion-icon"><i class="fa-solid fa-chevron-down"></i></span>
-                    </button>
-                    <div class="sandbox-accordion-body" style="display: none;">
-                        <div class="sandbox-project">
-                            <a href="/sandbox/poligame/" aria-label="政治家になろう！を遊ぶ">
-                                <img src="/sandbox/poligame/assets/milestones/prologue.webp" alt="初当選を喜ぶ主人公と支援者たち" width="1672" height="941" loading="lazy" style="display:block;width:100%;max-width:760px;height:auto;margin:0 auto 24px;border-radius:12px;">
-                            </a>
-                            <h3 class="project-name">政治家になろう！</h3>
-                            <p style="color:#e0e0e0;line-height:1.8;margin-bottom:24px;">新人候補から内閣総理大臣へ。街頭演説、政策づくり、支持者との約束、党首選。あなたの選択で政治家人生が変わる育成シミュレーションゲームです。</p>
-                            <a href="/sandbox/poligame/" class="main-btn">ゲームを遊ぶ <i class="fa-solid fa-arrow-right"></i></a>
-                            <p style="color:#aaa;font-size:.85rem;margin-top:18px;">登録不要・無料。進行はこのブラウザに自動保存されます。PCでのプレイがおすすめです。架空の政党・人物によるフィクションです。</p>
+                    </a>
+                </article>
+                <article class="sandbox-card" id="poligame-card">
+                    <a class="sandbox-card-link" href="/sandbox/poligame/" aria-labelledby="politics-card-title">
+                        <div class="sandbox-card-image"><img src="/sandbox/poligame/assets/milestones/prologue.webp" alt="初当選を喜ぶ主人公と支援者たち" width="1672" height="941" loading="lazy"></div>
+                        <div class="sandbox-card-body">
+                            <p class="sandbox-card-category">ブラウザゲーム <span>SIMULATION</span></p>
+                            <h3 id="politics-card-title">政治家になろう！</h3>
+                            <p class="sandbox-card-description">新人候補から内閣総理大臣へ。演説、政策、支持者との約束。あなたの選択で変わる政治家人生。</p>
+                            <div class="sandbox-card-footer"><span class="sandbox-card-meta">無料・登録不要 / PC推奨</span><span class="sandbox-card-action">総理をめざして遊ぶ</span></div>
                         </div>
-                    </div>
-                </div>
+                    </a>
+                </article>
+                <article class="sandbox-card" id="ai-music-video">
+                    <a class="sandbox-card-link" href="https://www.youtube.com/watch?v=QQNHnvuHczU" target="_blank" rel="noopener noreferrer" aria-labelledby="mv-card-title" aria-describedby="mv-card-action">
+                        <div class="sandbox-card-image sandbox-card-image-youtube"><img src="https://i.ytimg.com/vi/QQNHnvuHczU/hqdefault.jpg" alt="AIで制作したミュージックビデオのサムネイル" width="480" height="360" loading="lazy" referrerpolicy="no-referrer"></div>
+                        <div class="sandbox-card-body">
+                            <p class="sandbox-card-category">映像作品 <span>AI MUSIC VIDEO</span></p>
+                            <h3 id="mv-card-title">AIでつくる、<br>ミュージックビデオ。</h3>
+                            <p class="sandbox-card-description">生成AIを使ったMVの試作。表情や動きの可能性と、まだ残る「AIらしさ」を映像で確かめる。</p>
+                            <div class="sandbox-card-footer"><span class="sandbox-card-meta">YouTube / MV試作</span><span class="sandbox-card-action" id="mv-card-action">動画を見る（別タブ）</span></div>
+                        </div>
+                    </a>
+                </article>
+            </div>
                 <!-- 株価予想は一時非表示。再公開する際は hidden を外す。 -->
                 <div class="sandbox-item" id="ai-market-prediction" hidden>
                     <button class="sandbox-accordion-header">
@@ -267,32 +254,8 @@
                     </div>
                 </div>
                 
-                <!-- AIで作るMVの試作 -->
-                <div class="sandbox-item">
-                    <button class="sandbox-accordion-header">
-                        <span class="sandbox-accordion-title">AIで作るMVの試作</span>
-                        <span class="sandbox-accordion-icon"><i class="fa-solid fa-chevron-down"></i></span>
-                    </button>
-                    <div class="sandbox-accordion-body" style="display: none;">
-                        <div class="sandbox-project">
-                            <p style="color: #e0e0e0; font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px; text-align: left;">
-                                AIを使ったMV試作。後半マイク握るのがいかにもAIっぽい。毎日のように新しい技術が出てくるので、今ならもっとスマートに制作できる気がする。
-                            </p>
-                            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 600px; margin: 0 auto; background: #000; border-radius: 12px;">
-                                <iframe 
-                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" 
-                                    src="https://www.youtube.com/embed/QQNHnvuHczU" 
-                                    frameborder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen>
-                                </iframe>
-                            </div>
-                        </div>
-                    </div>
-                </div>
         </div>
-    </div>
-</section>
+    </section>
 
     <section id="contact" class="section">
         <div class="container">
