@@ -1,6 +1,7 @@
 {
   "sdkKey": "6QiIa96QNPoJ83flBRe3w3EFO7uDuNLd",
   "publicUrl": "https://www.enzo-works.com/sandbox/cabbage-ar/",
+  "launchUrl": "https://launchar.app/launch/wRJ7Nw?url=https%3A%2F%2Fwww.enzo-works.com%2Fsandbox%2Fcabbage-ar%2F",
   "provider": "Variant Launch",
   "note": "Public client SDK key and authorised HTTPS URL. No account credentials belong here. Empty values keep iPhone AR unavailable and do not load the provider SDK."
 }

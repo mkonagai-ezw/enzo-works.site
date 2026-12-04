@@ -37,8 +37,9 @@ export async function initialize({config, launch}) {
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
     const handoff=!!launch?.launchRequired&&!!window.VLaunch;
     arSupported=app.xr.isAvailable(pc.XRTYPE_AR);
-    $('#start').disabled=!loaded||startPending||(!arSupported&&!handoff)||!isSecureContext;
-    if(!loaded)return;
+    $('#launch-help').hidden=arSupported||!ios;
+    $('#start').disabled=(!loaded&&!handoff)||startPending||(!arSupported&&!handoff)||!isSecureContext;
+    if(!loaded&&!handoff)return;
     if(!isSecureContext)status('ARはHTTPSのページからご利用ください。');
     else if(handoff)status('iPhoneのAR画面を開き、机や床に白菜を置けます。');
     else if(arSupported)status('「実物大で置く」を押して、机や床にカメラを向けてください。');
@@ -97,8 +98,9 @@ export async function initialize({config, launch}) {
   app.xr.on('visibility:change',value=>{if(value==='visible')state.restoreTracking();else state.loseTracking();});
   window.addEventListener('vlaunch-ar-tracking',event=>{if(event.detail.status==='normal')state.restoreTracking();else state.loseTracking();});
   $('#start').addEventListener('click',()=>{
-    if(!loaded||startPending)return;
+    if(startPending)return;
     if(launch?.launchRequired&&window.VLaunch){window.VLaunch.launch(config.publicUrl||location.href);return;}
+    if(!loaded)return;
     if(!arSupported)return;
     startPending=true;$('#start').disabled=true;status('カメラとARを開始しています…');
     app.xr.start(camera.camera,pc.XRTYPE_AR,pc.XRSPACE_LOCAL,{anchors:true,framebufferScaleFactor:1,callback:error=>{if(error){startPending=false;updateAvailability();status('ARを開始できませんでした。もう一度お試しください。');}}});
@@ -141,4 +143,5 @@ export async function initialize({config, launch}) {
   // DOM-backed status for repeatable preview QA; this never claims a hardware AR test.
   canvas.dataset.modelHeightMeters=String(HEIGHT_METERS);canvas.dataset.modelScale='1';canvas.dataset.modelLoaded='true';
   updateAvailability();
+  return {setLaunch(value){launch=value;updateAvailability();}};
 }
