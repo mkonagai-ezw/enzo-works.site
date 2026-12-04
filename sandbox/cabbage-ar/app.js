@@ -99,7 +99,7 @@ export async function initialize({config, launch}) {
   window.addEventListener('vlaunch-ar-tracking',event=>{if(event.detail.status==='normal')state.restoreTracking();else state.loseTracking();});
   $('#start').addEventListener('click',()=>{
     if(startPending)return;
-    if(launch?.launchRequired&&window.VLaunch){window.VLaunch.launch(config.publicUrl||location.href);return;}
+    if(launch?.launchRequired&&window.VLaunch){location.href=config.launchUrl;return;}
     if(!loaded)return;
     if(!arSupported)return;
     startPending=true;$('#start').disabled=true;status('カメラとARを開始しています…');

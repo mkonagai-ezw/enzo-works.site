@@ -10,10 +10,7 @@ try {
   function acceptLaunch(value){
     launch=value;
     document.body.dataset.launchStatus=value.webXRStatus;
-    if(window.VLaunch){
-      const url=new URL(window.VLaunch.getLaunchUrl(config.publicUrl));url.protocol='https:';
-      shareLink.href=url.href;shareLink.textContent='AR起動ページを開く';
-    }
+    shareLink.textContent='AR起動ページを開く';
     controller?.setLaunch(launch);
   }
   if(config.sdkKey){
