@@ -14,6 +14,7 @@
   <link rel="canonical" href="https://www.enzo-works.com/sandbox/cabbage-gs/">
   <link rel="icon" href="/images/favicon.png">
   <link rel="stylesheet" href="./log.css">
+  <script src="./log.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -25,16 +26,26 @@
         <h1 id="page-title">西条の農家さんから頂いた白菜がデカかったのでARで描画してみる</h1>
         <p class="lead">底から外の葉の一番高いところまで、42cm。重量は4kg。西条の農家さんから頂いた白菜の大きさを、写真だけでなく、目の前に置いて伝えられないだろうか。</p>
         <p>そこで、撮影した動画からGaussian Splattingで見た目を再構成し、スマホのARで実寸表示できるようにしました。動画の下処理から、欠損の修正、サイズ合わせ、Web公開までの記録です。</p>
-        <a class="button" href="/sandbox/cabbage-ar/">白菜をARで置いてみる</a>
-        <p class="small">iPhoneはSafari、対応AndroidはChromeで。PCでは3Dを回してご覧いただけます。</p>
+        <div class="entry-actions desktop-only"><a class="button" href="#viewer">記事内で白菜を回して見る</a><a href="#try">スマホでARを試す（QR）</a></div>
+        <div class="entry-actions mobile-only"><a class="button" href="/sandbox/cabbage-ar/">このスマホでARを開く</a><a href="#viewer">まずは記事内で3Dを見る</a></div>
+        <p class="small desktop-only">PCではマウスで自由に回転。実空間に置くときは、スマホでQRを読み取ってください。</p>
+        <p class="small mobile-only">記事内の3Dは指で回転。ARはiPhoneのSafari、対応AndroidのChromeから開けます。</p>
       </div>
       <figure class="hero-image"><img src="./preview.png" width="480" height="600" alt="動画から再構成した白菜。白い芯と、立ち上がる大きな緑の外葉。" fetchpriority="high"><figcaption>実際のGSモデルを描画した画像</figcaption></figure>
     </section>
     <dl class="facts"><div><dt>実物の高さ</dt><dd>42<span>cm</span></dd></div><div><dt>実物の重量</dt><dd>4<span>kg</span></dd></div><div><dt>学習ステップ</dt><dd>30,000</dd></div><div><dt>AR用モデル</dt><dd>約21<span>MB</span></dd></div></dl>
 
+    <section id="viewer" class="inline-demo" aria-labelledby="viewer-title">
+      <div class="demo-heading"><div><p class="tag">INTERACTIVE 3D</p><h2 id="viewer-title">記事の中で、白菜を回して見る。</h2></div><button type="button" id="close-viewer" hidden>3Dを閉じる</button></div>
+      <div class="viewer-shell" id="viewer-shell" aria-busy="false"><img id="viewer-poster" src="./preview.png" width="480" height="600" alt="回転操作を開始する前の白菜の3Dプレビュー" loading="lazy"><button type="button" class="button" id="load-viewer">3Dを読み込んで回す</button></div>
+      <div class="viewer-caption"><p id="viewer-message" role="status" aria-live="polite">モデル約21MB＋描画エンジンを、押したときに読み込みます。</p><a href="./viewer.html" target="_blank" rel="noopener">3Dを別画面で開く</a></div>
+      <p class="small">ここではカメラを使わず、画面の中で3Dを眺めます。ARでの実寸表示は、下の案内から専用画面を開いてください。</p>
+      <noscript><p>記事内の3DにはJavaScriptが必要です。「3Dを別画面で開く」もご利用いただけます。スマホでARを使う場合はQRからお進みください。</p></noscript>
+    </section>
     <section id="try" class="try-panel" aria-labelledby="try-title">
-      <div><p class="tag">TRY IT IN YOUR ROOM</p><h2 id="try-title">この大きさを、机や床で。</h2><p>紙のマーカーは不要です。スマホのカメラでQRを読み取るか、ARページを開いてください。</p><ol class="instructions"><li>「実物大で置く」を押す。iPhoneはApp Clipの「開く」を選び、開いた画面でもう一度「実物大で置く」。</li><li>カメラを許可し、机や床にゆっくり向ける。</li><li>輪が出たら「ここに置く」。スマホを動かして周囲から眺める。</li></ol><a class="button" href="/sandbox/cabbage-ar/">ARページを開く</a><p class="small">モデル約21MBと描画エンジンを読み込みます。この記事を開くだけでは3Dデータを読み込みません。</p></div>
-      <figure class="qr"><img src="/sandbox/cabbage-ar/assets/open-on-phone.png" width="328" height="328" alt="白菜ARを開くQRコード" loading="lazy"><figcaption>iPhone・Android共通の入口</figcaption></figure>
+      <div><p class="tag">TRY IT IN YOUR ROOM</p><h2 id="try-title">次は、実物大で机や床へ。</h2><p class="desktop-only">PCの画面にあるQRを、iPhone・Androidのカメラで読み取ってください。スマホのARページへ移動します。</p><p class="mobile-only">QRを読む必要はありません。下のボタンから、このスマホでARを開けます。</p><a class="button mobile-only" href="/sandbox/cabbage-ar/">このスマホでARを開く</a><ol class="instructions"><li>スマホで「実物大で置く」を押す。iPhoneはApp Clipの「開く」を選び、開いた画面でもう一度「実物大で置く」。</li><li>カメラを許可し、机や床にゆっくり向ける。</li><li>輪が出たら「ここに置く」。スマホを動かして周囲から眺める。</li></ol><p class="small">紙のマーカーは不要です。高さ42cmに固定した白菜を配置します。ARは対応スマホでご利用ください。</p></div>
+      <figure class="qr desktop-only"><img src="/sandbox/cabbage-ar/assets/open-on-phone.png" width="328" height="328" alt="スマホで白菜ARを開くQRコード" loading="lazy"><figcaption>iPhone・Android共通の入口</figcaption></figure>
+      <details class="mobile-only qr-secondary"><summary>別のスマホで開く（QR）</summary><img src="/sandbox/cabbage-ar/assets/open-on-phone.png" width="328" height="328" alt="別のスマホで白菜ARを開くQRコード" loading="lazy"></details>
     </section>
 
     <div class="reading-layout">
@@ -48,7 +59,7 @@
         <section id="scale"><p class="tag">REAL-WORLD SCALE</p><h2>「大きそう」を、42cmという尺度に合わせる。</h2><p>画像から復元した座標には、そのままでは実世界のメートル単位がありません。そこで実測した「底面から外葉の一番高いところまで42cm」を基準に、一様に拡大縮小しました。</p><p>GSの外れ点を高さに含めないよう、4方向の正投影画像で見えている底面と最上部の葉を確認。底面を配置の原点とし、モデル座標をメートル単位へ変換しました。ARでは倍率を1に固定し、操作による拡大縮小を入れていません。4kgは実物の重量の表示で、重さの物理シミュレーションではありません。</p><p>さらにSplatTransformで、約82MBの標準PLYを約21MBの圧縮PLYに変換。SH3を残しながら、容量を約74%減らしました。12方向で元GSと圧縮後を比較し、前景PSNRは平均49.49dB。この値は圧縮による見た目の差の評価で、元写真への再構成精度や実物の寸法精度を表すものではありません。</p></section>
         <section id="ar"><p class="tag">WEBGL + WEBXR</p><h2>GSの見た目を保ったまま、スマホの空間へ。</h2><p>描画にはPlayCanvasのWebGL2を使用しました。今回はメッシュ化せず、GSのまま扱います。専用ARページを開き、水平面を検出してから配置する構成です。</p><figure class="ar-flow"><div class="entry">URL / QRからARページを開く</div><div class="platforms"><div><strong>iPhone</strong><span>Safari → Variant Launch App Clip<br>ARKitによる空間追跡</span></div><div><strong>Android</strong><span>対応端末のChrome / WebXR<br>ARCoreによる空間追跡</span></div></div><div class="exit">床・机の検出 → 位置を決定 → 高さ42cmのGSを描画</div><figcaption>両OSで同じWebコンテンツを使用。iPhoneはApp Clipの「開く」を経由します。</figcaption></figure><p>iPhone側はVariant LaunchがWebXRとARKitをつなぎます。軽量なApp Clipを起動する方式で、フルアプリを事前に入れる必要はありません。Android側はWebXR対応を端末とブラウザで確認して開始します。接続方式は<a href="https://launch.variant3d.com/docs/webxr-compatibility">Variant Launchの対応仕様</a>に沿っています。</p><p>配置にはヒットテストで検出した水平面を使い、古い検出結果や追跡が失われた状態では置けないようにしました。対応環境ではアンカーを利用し、置き直しと向き変更も用意。iPhoneではカメラ映像がWeb画面の背後に表示されるため、AR中はページと描画背景を透明にしています。</p></section>
         <section id="stack"><p class="tag">TOOLS</p><h2>今回使った技術。</h2><div class="table-scroll"><table><caption>制作時のバージョンと担当工程</caption><thead><tr><th scope="col">ツール・技術</th><th scope="col">役割</th></tr></thead><tbody><tr><th scope="row">FFmpeg 7.1</th><td>動画からフレームを抽出。鮮鋭度で採用画像を選別。</td></tr><tr><th scope="row"><a href="https://colmap.github.io/">COLMAP / pycolmap 4.2.1</a></th><td>カメラ位置・姿勢と疎な3D点を推定し、画像の歪みを補正。</td></tr><tr><th scope="row"><a href="https://github.com/facebookresearch/sam2">SAM 2.1 Hiera Small</a></th><td>白菜のマスク作成と動画追跡。芯の欠損を目視確認して修正。</td></tr><tr><th scope="row"><a href="https://github.com/ArthurBrussee/brush">Brush 0.3.0</a></th><td>写真のRGBから標準SH3 Gaussian Splatを学習。</td></tr><tr><th scope="row">SplatTransform 3.12.0</th><td>座標・SHの変換と圧縮PLYへの書き出し。</td></tr><tr><th scope="row"><a href="https://developer.playcanvas.com/user-manual/gaussian-splatting/">PlayCanvas 2.24.3</a></th><td>GSのWebGL2描画とWebXRの配置処理。</td></tr><tr><th scope="row"><a href="https://launch.variant3d.com/docs/using-the-sdk">Variant Launch</a></th><td>iPhoneのApp Clip起動とARKitへの接続。</td></tr><tr><th scope="row">Python / gsplat</th><td>尺度校正と、同じカメラでの描画・圧縮差分の検証。</td></tr></tbody></table></div><p class="small">通常のWeb版の確認にはSuperSplat Viewer 1.44.0も使用。公開AR版は、モデルを自動で拡大縮小しないPlayCanvasの専用画面です。</p></section>
-        <section id="findings"><p class="tag">FIELD NOTES</p><h2>iPhoneで、目の前に置いてみた。</h2><p>公開後、iPhone実機で起動・表示を確認し、大きさを体験するARとして良好な手応えが得られました。葉の凹凸や白い芯の質感を持ったまま、置き場所を自分の部屋に変えられるのが面白いところです。</p><p>一方、42cmは入力した実測値に合わせたモデル上の尺度です。実空間での誤差を定規で測る定量検証や、長時間の追跡安定性、Android実機での動作確認はまだ行っていません。現実の物体による遮蔽や、部屋の照明に合わせた再照明も未実装です。</p><p>今回の学びは、撮影・マスク・学習・配信の各段階を確認すること。特に、見た目の破綻を描画エンジンやステップ数だけで説明せず、元の画像とマスクへ戻ったことが改善につながりました。</p><a class="button" href="/sandbox/cabbage-ar/">自分の部屋に置いてみる</a></section>
+        <section id="findings"><p class="tag">FIELD NOTES</p><h2>iPhoneで、目の前に置いてみた。</h2><p>公開後、iPhone実機で起動・表示を確認し、大きさを体験するARとして良好な手応えが得られました。葉の凹凸や白い芯の質感を持ったまま、置き場所を自分の部屋に変えられるのが面白いところです。</p><p>一方、42cmは入力した実測値に合わせたモデル上の尺度です。実空間での誤差を定規で測る定量検証や、長時間の追跡安定性、Android実機での動作確認はまだ行っていません。現実の物体による遮蔽や、部屋の照明に合わせた再照明も未実装です。</p><p>今回の学びは、撮影・マスク・学習・配信の各段階を確認すること。特に、見た目の破綻を描画エンジンやステップ数だけで説明せず、元の画像とマスクへ戻ったことが改善につながりました。</p><a class="button desktop-only" href="#try">スマホでARを試す（QR）</a><a class="button mobile-only" href="/sandbox/cabbage-ar/">このスマホでARを開く</a></section>
         <footer class="article-footer"><p>制作・記録：ENZO WORKS / 2026.12.04</p><a href="/sandbox/lunch-gs/">前の実験：エビフライ定食のGS</a></footer>
       </article>
     </div>
