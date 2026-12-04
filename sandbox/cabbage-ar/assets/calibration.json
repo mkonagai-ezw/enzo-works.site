@@ -1,0 +1,56 @@
+{
+  "heightMeters": 0.42,
+  "massKg": 4,
+  "measurement": "User measured from bottom surface to highest outer leaf; mass supplied by user",
+  "calibrationMethod": "Largest connected alpha>=0.5 silhouette in four 2048px orthographic views over 6 native units, aligned to estimated support plane",
+  "nativeBottom": -3.705686225037371,
+  "nativeTop": 0.08532939996262878,
+  "nativeHeight": 3.791015625,
+  "scaleToMeters": 0.11078825347758887,
+  "originViewer": [
+    0.21708759506282702,
+    -3.705686225037371,
+    -0.5015015310082371
+  ],
+  "renderEntityRotationDegrees": [
+    0,
+    0,
+    180
+  ],
+  "sourceSha256": "803971e367d11772b21d2b35fd2881d65389cdfb9bbbea5595db659f62717fa1",
+  "splats": 346983,
+  "compressedBytes": 21265388,
+  "compressedSha256": "5b0b5f1f350be08786b225e75a2488dc7173a6d3346a815b270f2a48c392c8b1",
+  "views": [
+    {
+      "azimuth": 0,
+      "bottom": -3.696897162537371,
+      "top": 0.08532939996262878,
+      "top_pixel": 448,
+      "bottom_pixel": 1739
+    },
+    {
+      "azimuth": 90,
+      "bottom": -3.705686225037371,
+      "top": 0.08532939996262878,
+      "top_pixel": 448,
+      "bottom_pixel": 1742
+    },
+    {
+      "azimuth": 180,
+      "bottom": -3.696897162537371,
+      "top": 0.08532939996262878,
+      "top_pixel": 448,
+      "bottom_pixel": 1739
+    },
+    {
+      "azimuth": 270,
+      "bottom": -3.705686225037371,
+      "top": 0.08532939996262878,
+      "top_pixel": 448,
+      "bottom_pixel": 1742
+    }
+  ],
+  "metricPixelResolutionMeters": 0.00032457496136012367,
+  "physicalValidation": "pending real-device ruler check; reconstruction and AR tracking are not metrology"
+}
