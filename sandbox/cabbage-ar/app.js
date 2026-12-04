@@ -42,7 +42,7 @@ export async function initialize({config, launch}) {
     if(!isSecureContext)status('ARはHTTPSのページからご利用ください。');
     else if(handoff)status('iPhoneのAR画面を開き、机や床に白菜を置けます。');
     else if(arSupported)status('「実物大で置く」を押して、机や床にカメラを向けてください。');
-    else if(ios)status('iPhone向けARの起動設定は準備中です。3D表示はご覧いただけます。');
+    else if(ios)status(config.sdkKey?'iPhoneのAR起動サービスに接続できませんでした。ページを再読み込みしてください。':'iPhone向けARの起動設定は準備中です。3D表示はご覧いただけます。');
     else status('対応スマホからARを開始できます。この端末では3D表示をご覧ください。');
   }
   function failAR(message){status(message);if(app.xr.active)app.xr.end();}

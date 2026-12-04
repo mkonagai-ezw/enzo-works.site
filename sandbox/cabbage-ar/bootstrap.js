@@ -17,6 +17,13 @@ if (config.sdkKey) {
     document.head.append(script);
   });
 }
+document.body.dataset.launchStatus = launch ? launch.webXRStatus : (config.sdkKey ? 'initialization-failed' : 'not-configured');
+if(launch && window.VLaunch){
+  const launchUrl=new URL(window.VLaunch.getLaunchUrl(config.publicUrl));
+  launchUrl.protocol='https:';
+  document.querySelector('#launch-link').href=launchUrl.href;
+  document.querySelector('#launch-link').textContent='AR起動ページを開く';
+}
   const { initialize } = await import('./app.js');
   await initialize({ config, launch });
 } catch (error) {
