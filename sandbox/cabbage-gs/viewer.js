@@ -1,4 +1,5 @@
 // Official PlayCanvas GS renderer; shares the calibrated AR asset without loading its SDK.
+import { createAssembly } from '../cabbage-ar/assembly.js';
 const canvas=document.querySelector('#scene'), status=document.querySelector('#status');
 const tellParent=type=>{if(window.parent!==window)window.parent.postMessage({type},location.origin);};
 let app;
@@ -37,6 +38,9 @@ try {
   app.start();update();
   await new Promise((resolve,reject)=>{asset.ready(resolve);asset.once('error',reject);app.assets.load(asset);});
   model.addComponent('gsplat',{asset});ready=true;status.hidden=true;canvas.dataset.modelLoaded='true';
+  const assembly=createAssembly(pc,app,model,canvas);assembly.play();
+  document.querySelector('#replay').onclick=()=>assembly.play();
+  document.querySelector('#replay').hidden=assembly.reducedMotion;
   document.querySelectorAll('button').forEach(b=>b.disabled=false);tellParent('cabbage-viewer-ready');
 } catch(error){
   console.error(error);app?.destroy();status.hidden=false;status.textContent='3Dを表示できませんでした。WebGL2対応ブラウザで再度お試しください。';tellParent('cabbage-viewer-error');
