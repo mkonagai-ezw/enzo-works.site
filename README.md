@@ -16,6 +16,8 @@ Vercel本番（`https://www.enzo-works.com`）と連携しているリポジト�
 
 ## Sandbox一覧
 
+`/sandbox/cabbage-gs/` に「西条の農家さんから頂いた白菜がデカかったのでARで描画してみる」を掲載。動画からのGS再構成、マスク欠損の修正前後、42cmの尺度校正、圧縮、iPhone App Clip / Android WebXRへの配信を記録しています。AR本体は `/sandbox/cabbage-ar/` で、既存URLとQRは維持。記事を開くだけでは3Dモデルを取得しません。iPhoneでの起動・表示はユーザー確認済み、寸法・追跡の定量評価とAndroid実機確認は未実施です。
+
 トップページのSandboxは、サムネイル・カテゴリ・概要・閲覧リンクを常時表示するカード一覧です。PCは3列、タブレットは2列、スマートフォンは1列。MV試作はYouTubeで開きます。市場予測の非公開状態は維持しています。
 
 ## RGB MoCapの技術ログ
