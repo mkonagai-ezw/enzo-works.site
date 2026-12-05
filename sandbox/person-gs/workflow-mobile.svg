@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="1130" viewBox="0 0 410 1130" role="img" aria-labelledby="title desc">
+<title id="title">人物の見た目とダンスの動きを合流させるワークフロー</title>
+<desc id="desc">正面画像をLHM++で人物GSに、ダンス動画をGEM-Xでモーションに変換。骨格の対応、肩・腕の補正、足裏を基準にした接地IKの後、3D GS連番としてUEへ取り込み、照明・影・カメラと音声付き動画を作る。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#6c7490" stroke-width="1.5"/></marker></defs>
+<rect width="410" height="1130" rx="16" fill="#eef0f7"/>
+<g font-family="Yu Gothic,Noto Sans JP,sans-serif" fill="#202638">
+<text x="205" y="36" text-anchor="middle" font-size="20" fill="#4d447e" font-weight="700">見た目と動きを別々に用意</text>
+<rect x="20" y="60" width="370" height="105" rx="10" fill="#e5e1f5" stroke="#c7cfdf"/>
+<text x="205.0" y="93" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">人物の見た目</text>
+<text x="205.0" y="123" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">次男の動画から正面の1枚</text>
+<text x="205.0" y="150" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">LHM++ → GS ＋ SMPL-X</text>
+<rect x="20" y="195" width="370" height="105" rx="10" fill="#dceff5" stroke="#c7cfdf"/>
+<text x="205.0" y="228" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">ダンスの動き</text>
+<text x="205.0" y="258" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">YouTube → RGB MoCap / GEM-X</text>
+<text x="205.0" y="285" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">推定した動きをFBXへ</text>
+<path d="M14 112H7V330H205M205 305V330" stroke="#6c7490" stroke-width="2" fill="none"/>
+<path d="M205 330V355" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="370" width="370" height="110" rx="10" fill="#ffffff" stroke="#c7cfdf"/>
+<text x="205.0" y="403" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">骨格へ動きを移す</text>
+<text x="205.0" y="433" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">肩の基準姿勢と袖の形を補正</text>
+<text x="205.0" y="460" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">足裏を基準に接地IKをかける</text>
+<path d="M205 485V520" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="535" width="370" height="105" rx="10" fill="#ffffff" stroke="#c7cfdf"/>
+<text x="205.0" y="568" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">3D GS連番</text>
+<text x="205.0" y="598" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">496フレームを保存</text>
+<text x="205.0" y="625" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">9つの区間に分割</text>
+<path d="M205 645V680" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="695" width="370" height="105" rx="10" fill="#ffffff" stroke="#c7cfdf"/>
+<text x="205.0" y="728" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">UE 5.9 / OpenSplat4D</text>
+<text x="205.0" y="758" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">照明・影・合成・接地補正</text>
+<text x="205.0" y="785" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">人物の左右へカメラを動かす</text>
+<path d="M205 805V840" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="855" width="370" height="105" rx="10" fill="#e5e1f5" stroke="#c7cfdf"/>
+<text x="205.0" y="888" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">音声付きの完成動画</text>
+<text x="205.0" y="918" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">1280 × 720 / 30fps</text>
+<text x="205.0" y="945" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">16.53秒</text>
+<text x="205" y="1010" text-anchor="middle" font-size="19" fill="#4d447e" font-weight="400">連番に入っているのは</text>
+<text x="205" y="1040" text-anchor="middle" font-size="19" fill="#4d447e" font-weight="400">各時刻の3D Gaussianの状態。</text>
+<text x="205" y="1083" text-anchor="middle" font-size="19" fill="#4d447e" font-weight="400">撮影用カメラはUE側で動かせる。</text>
+</g></svg>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>人物をスキャンして踊らせる。｜ENZO WORKS 技術ログ</title>
+  <meta name="description" content="三男はじっとしていられず、次男のスキャンも体の動きに苦戦。正面画像からの人物Gaussian生成へ切り替え、ダンスのリターゲットとUEの照明・影・カメラ演出までつないだ実験記録。">
+  <meta property="og:title" content="人物をスキャンして踊らせる。">
+  <meta property="og:description" content="まず止まってもらうところから難しかった、人物Gaussian Splattingの実験。正面画像からUEのダンスステージまで。">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://www.enzo-works.com/sandbox/person-gs/video-poster.jpg">
+  <meta property="og:url" content="https://www.enzo-works.com/sandbox/person-gs/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://www.enzo-works.com/sandbox/person-gs/">
+  <link rel="icon" href="/images/favicon.png">
+  <link rel="stylesheet" href="../rgb-mocap/log.css">
+  <link rel="stylesheet" href="./article.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header"><a href="/" aria-label="ENZO WORKS ホーム"><img src="/images/logo.png" alt="ENZO WORKS" width="188" height="35"></a><a class="back-link" href="/#sandbox">Sandboxに戻る</a></header>
+  <main id="main">
+    <section class="intro wrap" aria-labelledby="page-title">
+      <div class="eyebrow"><span>SANDBOX / TECH LOG</span><time datetime="2026-12-05">2026.12.05</time></div>
+      <div class="intro-grid">
+        <h1 id="page-title">人物をスキャンして<br><span>踊らせる。</span></h1>
+        <div class="intro-copy"><p>人物を3Dにして、好きなモーションで踊らせたい。始めてみると、最初の技術課題は「じっとしてもらう」ことだった。</p><p>家族のスキャンから、正面画像による人物生成、ダンス、Unreal Engineの照明と影まで。少し回り道をした、人物Gaussian Splattingの実験記録。</p><a class="text-link" href="#workflow">ワークフローを見る</a></div>
+      </div>
+    </section>
+    <div class="wrap overview">
+      <figure class="motion-demo hero-video">
+        <video controls playsinline preload="none" poster="./video-poster.jpg" width="1280" height="720" aria-label="人物GaussianがUEの木床のスタジオで踊る音声付き動画。カメラが左右に回り込みます。" aria-describedby="video-caption">
+          <source src="./dance-foot-lock.mp4" type="video/mp4">
+          <p><a href="./dance-foot-lock.mp4">音声付き動画を開く</a></p>
+        </video>
+        <figcaption id="video-caption">合成・接地・足滑り補正を加えたスタジオ版。約16.5秒・30fps・音声あり。再生ボタンでスタートします。人物・背景・影をUE内に配置し、カメラが左右へ回り込みます。</figcaption>
+      </figure>
+      <p class="video-credit">モーションと音源の出典：<a href="https://www.youtube.com/shorts/q4__7bGhPvM" target="_blank" rel="noopener noreferrer">今回使用したYouTube動画</a>。振付・音楽の制作は本実験に含みません。</p>
+      <dl class="facts"><div><dt>人物の入力</dt><dd>1<span>枚の正面画像</span></dd></div><div><dt>人物を表すGaussian</dt><dd>16<span>万個</span></dd></div><div><dt>ダンスの長さ</dt><dd>16.53<span>秒</span></dd></div><div><dt>最終描画</dt><dd>UE<span>5.9</span></dd></div></dl>
+    </div>
+    <div class="reading-layout wrap">
+      <aside class="contents"><p>IN THIS LOG</p><nav aria-label="記事の目次"><a href="#scan">まず止まってほしい</a><a href="#single-image">正面画像から人物生成</a><a href="#workflow">ワークフロー</a><a href="#rig">肩と腕の調整</a><a href="#unreal">3DのままUEへ</a><a href="#lighting">照明と影とカメラ</a><a href="#studio">背景を建て直す</a><a href="#composite">合成と接地</a><a href="#validation">検証メモ</a><a href="#next">残った宿題</a><a href="#references">使ったもの</a></nav></aside>
+      <article>
+        <section id="scan" class="log-section">
+          <p class="section-tag">CAPTURE</p><h2>踊る前に、まず止まってほしい。</h2>
+          <p>これまでは、白菜や定食などの動かない被写体をGaussian Splattingで3Dにしてきた。次は人物。形が作れたら骨格を入れて、以前試したYouTubeのダンスモーションを流し込んでみたい。</p>
+          <p>最初の被写体は三男。ただ、じっとしていられず、スキャンは断念した。踊ってもらう計画なのに、入口では静止をお願いする。このあたり、なかなか都合がいい。</p>
+          <p>そこで次男に交代して動画を撮影。人物を切り抜き、カメラ位置を推定し、複数の画像からGSを作るところまでは進んだ。ただ、体は少しずつ動く。撮り始めと撮り終わりで姿勢が変わり、人物の輪郭や服がぼやけてしまった。</p>
+          <p>姿勢の変化が大きい終盤の画像を外し、最初の周回の116枚に絞る修正も試した。それでも、異なる瞬間の体を一つの静止形状に重ねる難しさは残る。人体に静止物をお願いするのは、思ったより条件が厳しかった。</p>
+        </section>
+        <section id="single-image" class="log-section">
+          <p class="section-tag">SINGLE IMAGE</p><h2>正面の1枚から、作ってみる。</h2>
+          <div class="input-layout"><figure><img src="./input-front.jpg" alt="動画から切り出し、背景を除去して白背景にした次男の正面画像。LHM++への入力。" width="900" height="1189" loading="lazy"><figcaption>実際に使った正面画像。動画の約0.125秒地点から切り出した。</figcaption></figure><div><p>ここで方針転換。撮影動画から正面が見える1枚を取り出し、<a href="https://github.com/aigc3d/LHM-plusplus">LHM++</a>で人物のGaussianモデルを推論することにした。</p><p>入力はSAM 2で背景を除去し、人物の周囲に余白を残して白背景へ配置したもの。入力画像に生成AIで別の服や顔を描き足す処理は入れていない。そこから先の立体化を、学習済みモデルに任せている。</p><p>できあがったのは16万個のGaussianで表す人物。Gaussianは、色や透明度を持つ小さな楕円体のようなもの。それらを重ねて、服や顔の見た目を描く。</p></div></div>
+          <p class="pull-note">タイトルは「スキャンして」だけれど、最終的に踊っている人物は正面画像からの推論で生成したもの。背中や服の裏側など、写真に写っていない部分はモデルによる推定が含まれる。全周を実測できた、という結果ではない。</p>
+          <p>ひとまず、静止してもらう時間を1枚ぶんに短縮できた。今回はこちらのルートで先へ進む。</p>
+        </section>
+        <section id="workflow" class="log-section">
+          <p class="section-tag">WORKFLOW</p><h2>見た目と動きを、別々に用意する。</h2>
+          <p>人物の見た目は次男の画像から、動きはダンス動画から。この二つを骨格でつなぎ、最後にUEのステージへ置いた。</p>
+          <figure class="workflow-figure"><picture><source media="(max-width:640px)" srcset="./workflow-mobile.svg"><img src="./workflow.svg" alt="人物側は撮影動画から正面画像を切り出してLHM++でGSとSMPL-X骨格を生成。動き側はYouTube動画からRGB MoCapとGEM-XでFBXを生成。両者をリターゲットと肩・腕・足滑りの補正で合流させ、3D GS連番、OpenSplat4D、UEの照明・影・カメラ、音声付き動画へ進む。" width="1100" height="710" loading="lazy"></picture><figcaption>上流で「人物の見た目」と「動き」を分ける。合流後も、骨格・GSの形・照明をそれぞれ調整できる。</figcaption></figure>
+          <p>動きの推定には、<a href="/sandbox/rgb-mocap/">以前のRGB MoCap実験</a>と同じ系統の処理を使った。今回のYouTube動画からGEM-Xで全身の動きを推定し、FBXとして取り出す。それをBlender経由で読み、人物側のSMPL-X骨格へ対応付ける。</p>
+          <p>リターゲットは、別々の骨格の「肩」「肘」「腰」などを結び付けて動きを移す工程。骨の名前だけでなく、初期姿勢、軸の向き、単位、体格差も合わせる。ここを雑にすると、踊り始める前から姿勢が怪しくなる。</p>
+        </section>
+        <section id="rig" class="log-section">
+          <p class="section-tag">RIG & SKINNING</p><h2>肩が落ちる。腕が曲がって見える。</h2>
+          <p>最初に気になったのは肩。元モーションの基準姿勢にある鎖骨の傾きまで移してしまい、人物側の肩が約5cm下がっていた。</p>
+          <p>そこで、次男モデル本来の鎖骨の傾きを残し、元モーションからは基準姿勢に対する回転の変化だけを移すようにした。スキニングの重みを全面的に塗り直す前に、骨格変換の段階で肩の落ち込みを直した。</p>
+          <p>次は腕。「逆向きに曲がっているのか、伸びきっていないのか」と見えたが、骨格の肘角度を元FBXと比べると、先に試した1,232フレームでは最大差が約0.00012度だった。骨の角度が合っていても、袖のGaussianに湾曲が残ると、腕まで曲がって見える。</p>
+          <p>この人物専用の補正として、肘を伸ばしたときだけ袖の形を最大25mm整える処理を加えた。肩と手首は固定し、肘が曲がるにつれて補正を弱める。骨の向きを直す話と、見た目の形を直す話は、分けて考える必要があった。</p>
+          <p>FBX/BVHの読み込み口も用意した。ただし、実データで確かめた骨格が中心で、骨名の手動対応が必要な場合もある。「どんな骨格でも一発で」は、まだ言わないでおく。</p>
+        </section>
+        <section id="unreal" class="log-section">
+          <p class="section-tag">UNREAL ENGINE</p><h2>連番だけれど、中身は3D。</h2>
+          <p>ダンスは496フレーム、30fpsで約16.53秒。肩と腕を補正した人物GSをフレームごとに書き出し、<a href="https://github.com/YuanBaoSMadLab/OpenSplat4D">OpenSplat4D</a>を使ってUE 5.9へ持ち込んだ。</p>
+          <p>この連番には、各時刻の3D Gaussianの位置・回転などが入っている。UEではカメラを別の場所へ動かして描画できる。記事のMP4は、その3Dシーンをカメラで撮った完成映像だ。</p>
+          <p>長いデータは9分割し、境界に1フレームの重なりを持たせてつないだ。固定カメラだと最初の姿勢がキャッシュされ続ける不具合や、読み込み時のデータ寿命も修正。時計は進んでいるのに本人だけ止まる、という状態からは抜け出せた。</p>
+          <p>最初の背景には<a href="https://kenney.nl/assets/space-station-kit">KenneyのSpace Station Kit</a>から18種類のモデルを導入。床、柱、壁、コンソールを並べ、ネオンのゲートを足してステージにした。被写体の周りを回ると、ちゃんとその先にも床がある。</p>
+        </section>
+        <section id="lighting" class="log-section">
+          <p class="section-tag">LIGHTS, SHADOWS & CAMERA</p><h2>影がつくと、そこにいる感じが変わる。</h2>
+          <p>最初は背景だけが青や紫に光り、人物は撮影時の色のままだった。そこで、UEの4灯の位置・色・強さをGSの描画へ渡し、人物にもステージの光が乗るようにした。</p>
+          <p>ただ、元画像の明るさは人物の色にすでに含まれている。今回はそれを踏まえて色を調整する近似的な再照明。撮影時の光を完全に取り除いて、物理的に照らし直したわけではない。</p>
+          <p>影には、人物の動きに追従する軽量なメッシュを別に用意した。画面には映さず、UEの影描画にだけ参加させる。2,165頂点・4,270三角形で、496フレームぶんのデータは約13MB。服の細かな輪郭までは近似だが、腕を上げれば影も上がる。</p>
+          <figure class="comparison-figure"><img src="./lighting-comparison.jpg" alt="同じカメラとポーズでの比較。左上は人物再照明なし、右上は再照明あり、左下は影も追加、右下は照明色を変更。" width="1280" height="752" loading="lazy"><figcaption>固定視点での切り分け。左上：人物再照明なし／右上：あり／左下：影も追加／右下：照明色を変更。</figcaption></figure>
+          <p>ネオン版には、音の強弱で明るさが変わるネオン、漂う48個の光粒子、人物の左右へ回り込むカメラを追加した。音への反応は音量の包絡線を使っていて、拍そのものを理解しているわけではない。後のスタジオ版では光の点滅と粒子を止め、素材と陰影が見える照明に切り替えている。</p>
+          <p>カメラをほぼ正面に置くと、せっかくの3Dが2D合成に見える。そこで左右約28度まで回り込み、途中で少し寄る構成に変更した。背景のゲート、人物、床の影が別々にずれることで、奥行きが映像にも出てくる。</p>
+        </section>
+        <section id="studio" class="log-section">
+          <p class="section-tag">REBUILD THE SET</p><h2>踊る前に、柱の納まりを直す。</h2>
+          <p>カメラが動くと、背景の粗もよく見える。ネオンの勢いで押し切るには、部材の刺さり方が気になってきた。そこで舞台を建て直し、木床と左官壁のスタジオにした。人物だけでなく、建物にもちゃんとした骨格が要る。</p>
+          <p>柱はベースプレートに載せ、柱頭の上に梁を置く。吊り照明には天井まで届く吊り材を付け、ベンチの脚は座面を支える高さに揃えた。角は小さく面取りし、壁・床・天井には20cmの厚みを持たせた。大きな箱ひとつで部屋を作らず、Lumenの距離場で扱いやすい閉じた部材に分けている。</p>
+          <p>床と壁にはPoly Havenの実写PBR素材を使い、色だけでなく法線と粗さも設定。窓の外には実写の中庭HDRIを置き、環境光にも利用した。床の反射を控えめにして、壁には柔らかい補助光を足す。ようやく「人を置ける部屋」に近づいてきた。</p>
+          <figure class="comparison-figure"><img src="./lumen-comparison.jpg" alt="同じポーズと視点で、左はLumenの間接光と反射を無効にした背景、右は有効にした背景。" width="1280" height="384" loading="lazy"><figcaption>同じポーズ・同じ視点でLumenの間接光と反射をまとめてON/OFF。右が有効。背景の明るさと陰影の変化を確認した。</figcaption></figure>
+          <p>Lumenを使っているのは背景の間接光と反射。人物GSの描画は、引き続き4灯による近似的な再照明と影用メッシュを使う。人物までLumenに完全対応した、という話ではない。この境目は映像を良くするうえでも、まだ詰めたいところだ。</p>
+        </section>
+        <section id="composite" class="log-section">
+          <p class="section-tag">COMPOSITING & GROUND CONTACT</p><h2>同じ部屋の、同じ空気に寄せる。</h2>
+          <p>背景が整うと、今度は人物との違いがよく見える。服には元写真の濃い黒や青が残り、背景は細部までくっきりしている。まず人物と背景の明るさを寄せ、共通の色調整をかけた。その先は、合成する段階でも手を入れることにした。</p>
+          <p>UEの描画に、人物のRGBA、人物を重ねる前の背景色、背景の深度を別々の入力にする合成パスを追加。輪郭には背景の光を弱く回し込み、背景だけには深度に応じた控えめなぼけをかける。人物の下側には床の暖色が少し返るようにし、最後の色調と粒状感は画面全体で揃えた。</p>
+          <figure class="comparison-figure"><img src="./composite-passes.jpg" alt="UE内の合成入力の確認表示。人物の透明度、人物色、影を含む背景、背景の深度を4分割で表示。" width="1280" height="768" loading="lazy"><figcaption>合成パスの確認表示。左上：人物の透明度、右上：人物色、左下：影を含む背景、右下：背景深度。表示用の色変換を通したプレビューで、編集用のリニアEXRではない。</figcaption></figure>
+          <p>ただ、足が浮いていたら、グレーディングを頑張っても本人は着地しない。静かな姿勢でも床から約5cm離れていたので、まず高さの基準を補正した。足が低く、動きも小さい区間は床へ寄せ、足を振り上げた区間は持ち上がりを残す。最後に屈む姿勢は床へ潜らないよう、逆に少し持ち上げている。</p>
+          <figure class="comparison-figure"><img src="./composite-comparison.jpg" alt="左が合成・接地補正前、右が補正後。同じカメラとポーズで比較し、下段は足元を拡大。" width="1280" height="600" loading="lazy"><figcaption>左：補正前／右：合成と接地補正後。足を振り上げた高さは残し、支えている側の足を床へ寄せた。</figcaption></figure>
+          <p>上下が揃うと、今度は足が床をすべるのが気になる。床を磨きすぎたわけではなく、足首だけを止めても、見た目の足裏までは止まっていなかった。そこで実際のGaussianの足裏位置から接地区間を判定し、股関節・膝・足首のIKへ補正を戻した。胴体の移動と足先の向きは保ち、踏み替えでは4フレームかけて固定を緩める。</p>
+          <p>補正後のガウスと影用メッシュを作り直して、同じUEシーンで再生。完全に固定している接地区間の足裏中心を測ると、横方向の平均速度は18.78cm/sから0.05cm/sへ下がった。これは足を振る区間や固定の切り替えを除いた値で、足全体が完全な剛体になったという意味ではない。足先の回転や皮膚の変形は残している。</p>
+          <figure><video controls playsinline preload="none" width="960" height="396" aria-label="足滑り補正の前後比較。左が補正前、右が補正後。"><source src="./foot-lock-comparison.mp4" type="video/mp4"></video><figcaption>左：補正前／右：足裏を基準にIK補正後。同じカメラで足元を拡大。音声あり。</figcaption></figure>
+          <figure class="comparison-figure"><img src="./foot-lock-speed.png" alt="接地区間の足裏中心の横速度。補正前の橙線に対し、補正後の青緑線は低くなっている。空白は振り出しや切り替え区間。" width="1820" height="910" loading="lazy"><figcaption>実際に書き出したガウスから測定。位置を固定しきった隣接フレームだけを比較している。</figcaption></figure>
+        </section>
+        <section id="validation" class="log-section">
+          <p class="section-tag">VALIDATION</p><h2>見た目と、データの両方を確認。</h2>
+          <p>完成映像は1280×720、496フレームをすべて描画し、30fpsのMP4へ音声付きでまとめた。UEの通常再生でも9つの区間を通り、最後の姿勢まで進むことを確認している。</p>
+          <p>照明と影は、同じポーズ・同じカメラでON/OFFを比較した。人物の色、床に落ちる影、ポーズを止めたまま照明色を変えたときの反応を、それぞれ画像の差分で確認した。</p>
+          <div class="table-scroll"><table><caption>今回の構成と、ネオン版・スタジオ版の測定</caption><thead><tr><th scope="col">項目</th><th scope="col">記録</th></tr></thead><tbody><tr><th scope="row">人物GS</th><td>160,000 Gaussian／496フレーム</td></tr><tr><th scope="row">UEへ持ち込む動き</th><td>骨格で変形したGSを事前に記録した3D連番</td></tr><tr><th scope="row">GSのGPU用フレームデータ</th><td>約5.16GB（10進表記）。9分割を全て先読み</td></tr><tr><th scope="row">影用データ</th><td>約13MB。人物の輪郭を近似したアニメーションメッシュ</td></tr><tr><th scope="row">GPU</th><td>RTX 3060／VRAM 12GB</td></tr><tr><th scope="row">ネオン版のGPU使用量ピーク</th><td>10,294MiB、約10.05GiB。背景アプリを含むPC全体</td></tr><tr><th scope="row">スタジオ版のGPU使用量ピーク</th><td>10,686MiB、約10.44GiB。背景アプリを含むPC全体</td></tr><tr><th scope="row">合成・接地版のGPU使用量ピーク</th><td>11,278MiB、約11.01GiB。背景アプリを含むPC全体</td></tr><tr><th scope="row">足滑り補正版のGPU使用量ピーク</th><td>10,802MiB、約10.55GiB。背景アプリを含むPC全体</td></tr></tbody></table></div>
+          <p>背景を足すたびに人物の全フレームを複製する構成にはしていない。それでも、人物の連番自体は大きい。現状は全区間をGPUへ先読みしているので、長尺化には読み込み方式の改善が必要になる。</p>
+        </section>
+        <section id="next" class="log-section">
+          <p class="section-tag">NEXT</p><h2>踊った。その先にも宿題はある。</h2>
+          <p>正面画像から作った人物を、別動画のダンスで動かし、UEの背景に置いて照明・影・カメラ演出までつなぐことはできた。次に詰めたいのは、写真に写っていない部分の形、つま先で回る瞬間の接地、腕や服の細かな変形だ。</p>
+          <p>今回のUE側では、ダンスを事前にGS連番へ焼き込んでいる。UE上で任意の骨格モーションへリアルタイムに差し替えるところまでは進んでいない。人物自身への影や、ほかの物体から人物へ落ちる影も今後の課題として残っている。</p>
+          <p>次の撮影では、まず入力の姿勢と画質をもう少し整えたい。デジタルの人物には何度でも同じ動きをお願いできるようになった。撮影中の「あと少しそのまま」については、引き続き家族との調整が必要そうだ。</p>
+        </section>
+        <section id="references" class="log-section">
+          <p class="section-tag">TOOLS & SOURCES</p><h2>今回使ったもの。</h2>
+          <ul class="references">
+            <li><a href="https://github.com/aigc3d/LHM-plusplus">LHM++</a><span>正面画像から人物Gaussianを生成。今回は公式の学習済み重みを使用。</span></li>
+            <li><a href="https://github.com/facebookresearch/sam2">SAM 2</a><span>撮影画像の人物領域を切り抜く工程。</span></li>
+            <li><a href="https://colmap.github.io/">COLMAP</a> / <a href="https://github.com/ArthurBrussee/brush">Brush</a><span>最初に試した、複数画像からのカメラ推定と静止GSの再構成。</span></li>
+            <li><a href="https://github.com/toyxyz/toyxyz_RGBMocap">RGB MoCap</a> / <a href="https://github.com/NVlabs/GEM-X">GEM-X</a><span>ダンス映像から全身モーションを推定。</span></li>
+            <li><a href="https://www.blender.org/">Blender</a> / <a href="https://smpl-x.is.tue.mpg.de/">SMPL-X</a><span>FBX/BVHの読み込みと、人物側の骨格への動きの対応付け。</span></li>
+            <li><a href="https://github.com/YuanBaoSMadLab/OpenSplat4D">OpenSplat4D</a><span>UEでのGS描画。今回、連続再生・キャッシュ・照明・影用メッシュ・演出の実装を追加。</span></li>
+            <li><a href="https://kenney.nl/assets/space-station-kit">Space Station Kit / Kenney</a><span>初期ネオン版の背景モデル。CC0。</span></li>
+            <li><a href="https://polyhaven.com/a/wood_floor">Wood Floor</a>・<a href="https://polyhaven.com/a/painted_plaster_wall">Painted Plaster Wall</a>・<a href="https://polyhaven.com/a/urban_courtyard_02">Urban Courtyard 02 / Poly Haven</a><span>スタジオ版のPBR素材と環境HDRI。CC0。</span></li>
+            <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-technical-details-in-unreal-engine">Lumen Technical Details / Epic Games</a><span>部材の分割、厚み、距離場に関する構成の参考。</span></li>
+            <li><a href="https://www.youtube.com/shorts/q4__7bGhPvM" target="_blank" rel="noopener noreferrer">今回のモーションと音源の元動画</a><span>冒頭の完成映像に使用したダンス動画。</span></li>
+          </ul>
+        </section>
+        <footer class="article-footer"><p>制作・検証・記録：ENZO WORKS</p><a href="#main">記事の先頭へ</a></footer>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer wrap"><a href="/#sandbox">ENZO WORKS / Sandbox</a><span>© 2026 ENZO WORKS</span></footer>
+</body>
+</html>

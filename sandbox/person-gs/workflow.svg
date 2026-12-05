@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="710" viewBox="0 0 1100 710" role="img" aria-labelledby="title desc">
+<title id="title">人物の見た目とダンスの動きを合流させるワークフロー</title>
+<desc id="desc">正面画像をLHM++で人物GSに、ダンス動画をGEM-Xでモーションに変換。骨格の対応、肩・腕の補正、足裏を基準にした接地IKの後、3D GS連番としてUEへ取り込み、照明・影・カメラと音声付き動画を作る。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#6c7490" stroke-width="1.5"/></marker></defs>
+<rect width="1100" height="710" rx="16" fill="#eef0f7"/>
+<g font-family="Yu Gothic,Noto Sans JP,sans-serif" fill="#202638">
+<text x="275" y="39" text-anchor="middle" font-size="21" fill="#4d447e" font-weight="700">人物の見た目</text>
+<text x="825" y="39" text-anchor="middle" font-size="21" fill="#185d73" font-weight="700">ダンスの動き</text>
+<rect x="40" y="66" width="470" height="86" rx="10" fill="#ffffff" stroke="#c7cfdf"/>
+<text x="275.0" y="99" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">次男の撮影動画</text>
+<text x="275.0" y="129" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">正面の1枚を切り出す</text>
+<rect x="590" y="66" width="470" height="86" rx="10" fill="#ffffff" stroke="#c7cfdf"/>
+<text x="825.0" y="99" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">YouTubeのダンス動画</text>
+<text x="825.0" y="129" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">動きと音源</text>
+<path d="M275 156V177" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M825 156V177" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="40" y="190" width="470" height="100" rx="10" fill="#e5e1f5" stroke="#c7cfdf"/>
+<text x="275.0" y="223" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">LHM++で人物GSを生成</text>
+<text x="275.0" y="253" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">16万Gaussian ＋ SMPL-X骨格</text>
+<rect x="590" y="190" width="470" height="100" rx="10" fill="#dceff5" stroke="#c7cfdf"/>
+<text x="825.0" y="223" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">RGB MoCap / GEM-X</text>
+<text x="825.0" y="253" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">動きを推定してFBXへ</text>
+<path d="M275 294V317H550V341" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M825 294V317H550V341" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="260" y="355" width="580" height="100" rx="10" fill="#fff" stroke="#c7cfdf"/>
+<text x="550.0" y="388" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">骨格へ動きを移す</text>
+<text x="550.0" y="418" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">肩・袖の補正 ＋ 足裏を基準にした接地IK</text>
+<path d="M550 459V480H185V500" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="30" y="515" width="315" height="108" rx="10" fill="#ffffff" stroke="#c7cfdf"/>
+<text x="187.5" y="548" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">3D GS連番</text>
+<text x="187.5" y="578" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">496フレーム / 9分割</text>
+<rect x="390" y="515" width="320" height="108" rx="10" fill="#ffffff" stroke="#c7cfdf"/>
+<text x="550.0" y="548" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">UE 5.9</text>
+<text x="550.0" y="578" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">照明・影・カメラ</text>
+<text x="550.0" y="605" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">合成・接地補正</text>
+<rect x="755" y="515" width="315" height="108" rx="10" fill="#e5e1f5" stroke="#c7cfdf"/>
+<text x="912.5" y="548" text-anchor="middle" font-size="23" fill="#202638" font-weight="700">完成動画</text>
+<text x="912.5" y="578" text-anchor="middle" font-size="19" fill="#586174" font-weight="400">16.53秒 / 音声付き</text>
+<path d="M350 567H381" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M715 567H746" stroke="#6c7490" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<text x="550" y="672" text-anchor="middle" font-size="21" fill="#4d447e" font-weight="400">3Dの形と動きを保存しているので、UE側でカメラを動かせる。</text>
+</g></svg>
