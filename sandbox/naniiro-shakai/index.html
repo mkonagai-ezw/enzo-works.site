@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>一念発起してMVを作った。｜ENZO WORKS Sandbox</title>
-  <meta name="description" content="今までAIで200曲以上曲を作ってきて、いつかMVも作りたいと思ってたけどめんどくさくて作ってなかった。「ナニイロシャカイ」のMVを公開。">
+  <meta name="description" content="「ナニイロシャカイ」のMVを作っていたら、映像エンジンができた。音に同期する動き、巨大な時計の街、167,936人の群衆が描く横顔の話。">
   <link rel="canonical" href="https://www.enzo-works.com/sandbox/naniiro-shakai/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="ENZO WORKS">
   <meta property="og:title" content="一念発起してMVを作った。">
-  <meta property="og:description" content="今までAIで200曲以上曲を作ってきて、いつかMVも作りたいと思ってたけどめんどくさくて作ってなかった。">
+  <meta property="og:description" content="「ナニイロシャカイ」のMVを作っていたら、映像エンジンができた。音に同期する動き、巨大な時計の街、167,936人の群衆が描く横顔の話。">
   <meta property="og:url" content="https://www.enzo-works.com/sandbox/naniiro-shakai/">
   <meta property="og:image" content="https://www.enzo-works.com/sandbox/naniiro-shakai/video-poster.jpg">
   <meta property="og:image:alt" content="歩く人たちが集まって浮かび上がる、女性の横顔">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/images/favicon.png">
   <link rel="stylesheet" href="../rgb-mocap/log.css">
-  <link rel="stylesheet" href="./article.css">
+  <link rel="stylesheet" href="./article.css?v=tech-1">
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -28,7 +28,7 @@
   <main id="main">
     <article>
       <header class="column">
-        <div class="eyebrow"><span>SANDBOX / BLOG</span><time datetime="2026-12-16">2026.12.16</time></div>
+        <div class="eyebrow"><span>SANDBOX / TECH LOG</span><time datetime="2026-12-16">2026.12.16</time></div>
         <h1>一念発起して<wbr>MVを作った。</h1>
         <p>今までAIで200曲以上曲を作ってきて、いつかMVも作りたいと思ってたけどめんどくさくて作ってなかった。</p>
         <p>生成AI動画に飽きていた自分にとって、今回Astra6.3のリリースにより、コーディングと編集により、「AI動画ではないMV作り」に使えそうだと思い、能力テストも兼ねて着手してみた。</p>
@@ -39,13 +39,85 @@
           <a href="./naniiro-shakai.mp4">ナニイロシャカイのMVを再生</a>
         </video>
         <figcaption id="caption"><strong>ナニイロシャカイ</strong><span>音声・歌詞あり　3分15秒</span></figcaption>
+        <a id="resume" hidden>解説に戻る ↓</a>
       </figure>
       <div class="column">
         <p>音源理解もとってもスマートで、技術的な指摘、ディレクションを行いリテイクを重ねるごとにいいものが出来た。</p>
         <p>うん、素晴らしい。Astra6.3、恐るべし。</p>
       </div>
+
+      <section class="column tech" aria-labelledby="tech-title">
+        <h2 id="tech-title">面白い技術3選</h2>
+        <section id="sound">
+          <h3><span>01</span>ピアノの音で、画面をグレーにする</h3>
+          <div class="scene">
+            <div class="stills">
+              <img src="./breath.webp" width="752" height="423" alt="口元から離れた小さなグレーの丸" loading="lazy">
+              <img src="./circle.webp" width="752" height="423" alt="ピアノに合わせて丸が広がり、横顔を覆う" loading="lazy">
+            </div>
+            <a href="./naniiro-shakai.mp4#t=189.1" data-start="189.1" aria-label="最後のピアノの場面を3:09から再生"><span aria-hidden="true">▶</span> 3:09 から再生</a>
+          </div>
+          <p>最後に口から出てくるグレーの丸。こいつを、曲の最後のピアノに合わせて画面いっぱいに広げたかった。</p>
+          <p>まずPythonとNumPyで、音源を短く区切ってFFT（高速フーリエ変換）にかける。分析する位置を5ミリ秒ずつずらして、音の高さごとに強さの変化を追っていく。すると、どのタイミングで低音が強くなるか、どこで新しい音が立ち上がるかが見えてくる。</p>
+          <p>曲全体の動きはBPM 99を基準にして、ラストは実際の音の立ち上がりを見ながらタイミングを詰めた。丸が2回、小さく脈打つ。次の一音でグレーが画面いっぱいに広がって、タイトルが出る。</p>
+        </section>
+        <section id="city">
+          <h3><span>02</span>カメラを引いたら、街ごと時計だった</h3>
+          <div class="scene">
+            <div class="stills">
+              <img src="./plaza.webp" width="752" height="423" alt="地上から見たビルと群衆と主人公" loading="lazy">
+              <img src="./clock.webp" width="752" height="423" alt="上空から見ると広場全体が巨大な時計の文字盤になっている" loading="lazy">
+            </div>
+            <a href="./naniiro-shakai.mp4#t=57.1" data-start="57.1" aria-label="時計の街の場面を0:57から再生"><span aria-hidden="true">▶</span> 0:57 から再生</a>
+          </div>
+          <p>「二択二択、ticktack ticktack」のところ。最初は平面のグラフィックで作っていたんだけど、ここを3Dにしたら一気に面白くなった。</p>
+          <p>ビルを円形に並べて、広場に目盛りと針を置く。真ん中の軸に主人公を立たせて、周りの人たちは列ごとに逆向きに歩かせる。これを全部、コードで組んでいる。</p>
+          <p>地上にいる彼女の目線では、広場の形までは分からない。カメラが上がった瞬間、みんなが時計の一部だったと分かる。視点を変えるだけで歌詞の意味まで変わって見えるのが、3Dの面白いところ。</p>
+        </section>
+        <section id="people">
+          <h3><span>03</span>167,936人で、ひとりの顔を描く</h3>
+          <div class="scene">
+            <div class="stills">
+              <img src="./crowd.webp" width="752" height="423" alt="さまざまな方向に歩く人たち" loading="lazy">
+              <img src="./profile.webp" width="752" height="423" alt="人の密度の違いで浮かび上がった女性の横顔" loading="lazy">
+            </div>
+            <a href="./naniiro-shakai.mp4#t=169.4" data-start="169.4" aria-label="群衆が顔になるの場面を2:49から再生"><span aria-hidden="true">▶</span> 2:49 から再生</a>
+          </div>
+          <p>最後までこだわったのが、ここ。途中のバージョンでは、最後に群衆の上からきれいな一枚絵が重なっていた。でも、これだと絵に切り替わったのがバレバレで、凄さがない。</p>
+          <p>そこで、画像生成AIで作った横顔の原画を、人の行き先を決める地図にした。髪やまぶたのように暗いところにはたくさん集まってもらう。光が当たる頬には、まばらに。細い線には小さな人を割り当てる。</p>
+          <p>そうやって歩かせたのが、全部で167,936人。全員が一斉に到着すると、また絵がパッと切り替わって見える。そこで、歩き出す時間も、たどり着く時間も少しずつずらした。</p>
+          <p>顔ができた後も、後頭部のあたりをよく見ると、まだ人が歩いている。黒い人影と白い余白が、遠くから見るとグレーになる。曲のテーマが、そのまま絵の作り方になった。</p>
+        </section>
+      </section>
+      <section class="column closing" aria-labelledby="engine-title">
+        <h2 id="engine-title">MVを作っていたら、<wbr>映像エンジンができた。</h2>
+        <p>今回作ったものをひと言でいうと、音に合わせて絵を描く映像エンジン。「ナニイロシャカイ」はそれで作った1本目のMVだ。</p>
+        <p>たとえば、曲が始まって57秒を過ぎたところ。Pythonで書いたプログラムが曲の再生位置に合わせて、時計の街を呼び出す。カメラの高さ、針の角度、人の位置を計算して、OpenGLで描く。影を網点にしたり、フィルムの粒子を乗せたりするのは、GLSLで書いたシェーダーという、GPUで動くプログラムの仕事。</p>
+        <p>これを毎秒30コマ、全5,846コマ分繰り返して、最後にFFmpegで音源と合わせている。だから「ここ、もう少し早くカメラを引こう」となったら、カメラの動きを決めるコードを直して、同じ街をもう一度撮れる。</p>
+        <p>次の曲でも、音を解析するところ、カメラを動かすところ、絵を描いて動画にするところは使い回せる。どの歌詞にどんな景色を見せるかは、また一曲ずつ考える。</p>
+        <p>……で、曲はもう200曲以上あるんだよな。</p>
+      </section>
     </article>
   </main>
   <footer class="site-footer wrap"><a href="/#sandbox">← Sandboxに戻る</a><a href="#mv">MVに戻る ↑</a></footer>
+  <script>
+    const video = document.querySelector('#mv video');
+    const resume = document.querySelector('#resume');
+    document.querySelectorAll('[data-start]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const section = link.closest('section');
+        resume.href = '#' + section.id;
+        resume.textContent = '解説 ' + section.querySelector('h3 span').textContent + ' に戻る ↓';
+        resume.hidden = false;
+        video.currentTime = Number(link.dataset.start);
+        video.play().catch(() => { /* Native controls remain available. */ });
+        video.focus({preventScroll: true});
+        document.querySelector('#mv').scrollIntoView({block: 'center'});
+      });
+    });
+    resume.addEventListener('click', () => video.pause());
+  </script>
 </body>
 </html>
