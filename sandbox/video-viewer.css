@@ -1,0 +1,54 @@
+/* The inline video keeps its native controls. Only the expanded view is custom. */
+.ew-slot { position:relative; width:100%; min-width:0; }
+.ew-slot .ew-player { position:relative; color:#f4f7fa; line-height:1; }
+.ew-slot .ew-player video { display:block; width:100%; max-width:100%; height:auto; }
+.ew-slot .ew-bar, .ew-slot .ew-touch, .ew-slot .ew-top { display:none; }
+.ew-slot button.ew-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:44px;
+  min-height:44px; padding:0 10px; margin:0; border:0; border-radius:8px; flex:none;
+  color:inherit; background:none; cursor:pointer; line-height:1.2; letter-spacing:normal;
+  text-decoration:none; font:600 14px/1.3 system-ui,sans-serif; touch-action:manipulation;
+}
+.ew-slot button.ew-btn:focus-visible { outline:2px solid #68e6db; outline-offset:-3px; }
+.ew-slot .ew-btn svg { display:block; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.ew-slot .ew-launch { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 8px; margin:5px 0; line-height:1.5; }
+.ew-slot .ew-launch span { font:12px/1.5 system-ui,sans-serif; opacity:.82; letter-spacing:0; }
+.ew-slot .ew-launch .ew-btn { font-size:13px; background:rgba(110,134,155,.14); margin-left:auto; }
+html.ew-viewing,html.ew-viewing body { overflow:hidden!important; overscroll-behavior:none; }
+.ew-slot.ew-open::before { display:block; content:""; aspect-ratio:var(--ew-ratio); }
+.ew-slot .ew-player.ew-wide {
+  position:fixed; inset:0; z-index:2147483646; background:#000; width:100%; height:100vh; height:100dvh;
+  margin:0; padding:0; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  box-sizing:border-box; touch-action:none; isolation:isolate; color-scheme:dark;
+}
+.ew-wide .ew-stage {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:100%; height:100%; overflow:hidden; --left:env(safe-area-inset-left,0px); --right:env(safe-area-inset-right,0px);
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+@media (orientation:portrait) {
+  .ew-wide .ew-stage {
+    width:100vh; width:100dvh; height:100vw; transform:translate(-50%,-50%) rotate(90deg);
+    --left:env(safe-area-inset-top,0px); --right:env(safe-area-inset-bottom,0px);
+    --top:env(safe-area-inset-right,0px); --bottom:env(safe-area-inset-left,0px);
+  }
+}
+.ew-slot .ew-player.ew-wide video {
+  position:absolute; inset:0; width:100%; height:100%; max-height:none!important;
+  object-fit:contain; background:#000; border-radius:0; box-shadow:none; pointer-events:none;
+}
+.ew-slot .ew-wide .ew-touch { display:block; position:absolute; inset:0; touch-action:none; }
+.ew-slot .ew-wide :is(.ew-bar,.ew-top) {
+  display:flex; align-items:center; gap:6px; position:absolute; left:0; right:0; box-sizing:border-box;
+  padding-inline:max(10px,var(--left)) max(10px,var(--right)); color:white; transition:opacity .16s;
+}
+.ew-slot .ew-wide .ew-top { top:0; padding-top:max(6px,var(--top)); padding-bottom:14px; justify-content:space-between;
+  background:linear-gradient(#000b,transparent); }
+.ew-slot .ew-wide .ew-bar { bottom:0; padding-bottom:max(6px,var(--bottom)); padding-top:18px;
+  background:linear-gradient(transparent,#000d); }
+.ew-wide .ew-top button.ew-btn { background:#12151cbb; border-radius:24px; padding-inline:15px; }
+.ew-wide .ew-bar input[type=range] { flex:1; min-width:36px; width:0; height:44px; margin:0; padding:0; accent-color:#74ded6; direction:ltr; touch-action:none; }
+.ew-wide .ew-time { font:500 13px/1.4 system-ui,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ew-slot .ew-wide.ew-hidden :is(.ew-bar,.ew-top) { opacity:0; pointer-events:none; }
+.ew-slot .ew-wide .ew-btn[hidden] { display:none; }
+@media (prefers-reduced-motion:reduce) { .ew-slot .ew-wide :is(.ew-top,.ew-bar) { transition:none } }
