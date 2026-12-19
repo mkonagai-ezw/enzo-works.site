@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自前のVTuber配信システムの開発｜ENZO WORKS Sandbox</title>
+<meta name="description" content="Webカメラ1台とマイクで、ENZOちゃんの顔、上半身、両手の指を動かし、声も変える。MediaPipe、Google GNM、VRM、Seed-VCを組み合わせた自作システムの開発記録。">
+<link rel="canonical" href="https://www.enzo-works.com/sandbox/vtuber-system/">
+<link rel="icon" href="/images/favicon.png">
+<meta property="og:title" content="自前のVTuber配信システムの開発｜ENZO WORKS">
+<meta property="og:description" content="Webカメラ1台とマイクで、どこまでENZOちゃんになれるか。顔・上半身・指の追従から、声の変換と口パクまで。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.enzo-works.com/sandbox/vtuber-system/">
+<meta property="og:image" content="https://www.enzo-works.com/sandbox/vtuber-system/studio-live.jpg">
+<meta property="og:image:alt" content="ENZO Character Studioのライブ画面">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#173237;--muted:#47676b;--line:#c5dfdf;--paper:#f5fafa;--accent:#006d73}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.95 "Yu Gothic",Meiryo,system-ui,sans-serif}
+main,header,footer{width:min(1100px,92%);margin:auto}header,footer,.meta,.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{padding:20px 0;font-size:14px;letter-spacing:.06em}header{border-bottom:1px solid var(--line)}header b{font:800 19px Arial;letter-spacing:.075em}
+a,button{color:var(--accent);text-underline-offset:4px}a:hover,button:hover{color:#003a40}button{background:transparent;border:0;font:inherit;padding:5px 0;cursor:pointer;text-decoration:underline}
+.meta,small,figcaption,.controls,footer{font-size:14px;color:var(--muted)}.meta,small{font-family:Arial,sans-serif;letter-spacing:.12em;font-weight:700}
+.meta{margin:44px 0 20px}.intro{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;margin-bottom:32px}
+h1,h2{line-height:1.5;letter-spacing:-.04em;margin:0;text-wrap:balance}h1{font-size:clamp(30px,3.65vw,46px)}h2{font-size:clamp(23px,3vw,31px);margin:8px 0 20px}
+h1 span,small{color:var(--accent)}p{margin:0 0 1em}p:last-child{margin:0}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#10161f;border-radius:6px}figure{margin:0}figcaption{margin-top:12px}.controls{justify-content:flex-start;gap:4px 24px;margin-top:6px}
+article{width:min(100%,770px);margin:56px auto}section{border-top:1px solid var(--line);padding:32px 0 42px}section figure{margin:26px 0}
+aside{border-left:3px solid var(--accent);padding:0 0 0 18px;color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line)}strong{color:var(--accent)}
+@media(max-width:920px){.intro{grid-template-columns:1fr;gap:16px}.meta{margin:26px 0 14px}.controls{gap:0 16px}article{margin:32px auto}.meta,small,header{font-size:12px}h1{font-size:clamp(22px,6.75vw,40px)}section{padding:26px 0 32px}header b{font-size:16px}}
+
+h1{font-size:clamp(36px,4.6vw,56px);line-height:1.32}h3{font-size:20px;margin:1.45em 0 .45em}img{display:block;width:100%;height:auto;border-radius:6px}
+nav{display:flex;gap:8px 20px;flex-wrap:wrap;margin:22px 0;padding:13px 0;border-block:1px solid var(--line);font-size:14px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+article{margin-top:35px}section:first-child{border:0;padding-top:0}section{scroll-margin-top:18px}
+.flow{margin:26px 0;color:#dcf0f1;background:#12222c;padding:24px 28px;border-radius:6px}
+.lane{display:grid;grid-template-columns:1fr 24px 1.6fr 24px 1.25fr;gap:12px;align-items:center;padding:18px 0;line-height:1.6;font-weight:700}
+.lane+.lane{border-top:1px solid #34505d}.lane em{font:22px Arial;color:#72d4c4;text-align:center}.lane b{color:#8cdded}.lane span:last-child{color:#90edc9}.lane i{display:block;font-size:13px;font-style:normal;color:#afc7cc;font-weight:400}
+.flow figcaption{border-top:1px solid #34505d;padding-top:14px;color:#cbe1e5;margin:0}
+.demo{margin:0}.switch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.switch button{font-weight:700;font-size:15px;background:#e0efee;padding:7px 18px;border-radius:4px;text-decoration:none}
+.switch button[aria-pressed="true"]{background:var(--accent);color:white}
+table{width:100%;border-collapse:collapse;line-height:1.75;margin:16px 0 22px;font-size:15px}td,th{text-align:left;vertical-align:top;padding:13px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--accent);font-weight:700}thead{background:#e2f2f1}tbody th{width:29%}summary{cursor:pointer;color:var(--accent);font-weight:bold}
+details{margin-top:22px}details p{font-size:15px;color:var(--muted);margin-top:10px}.portrait{max-width:600px;margin:25px auto}
+@media(max-width:640px){h1{font-size:clamp(30px,8.2vw,44px)}.meta{letter-spacing:.05em}.flow{padding:6px 16px 16px}.lane{grid-template-columns:1fr 18px 1.15fr;gap:6px;font-size:14px}.lane b{grid-column:1/-1;color:#8cdded}.lane b+em{display:none}.lane i{font-size:12px}.switch button{font-size:14px;padding:6px 10px}th,td{padding:10px 5px;font-size:14px;overflow-wrap:anywhere}nav{gap:5px 13px}article{margin-top:24px}}
+</style>
+</head>
+<body>
+<header><b>ENZO WORKS</b><a href="https://www.enzo-works.com/#sandbox">Sandbox に戻る</a></header>
+<main>
+<div class="meta"><span>SANDBOX / VTUBER SYSTEM</span><time datetime="2026-12-19">2026.12.19</time></div>
+<div class="intro">
+<h1>自前のVTuber<br><span>配信システムの開発</span></h1>
+<div><p><b>Webカメラ1台とマイクで、どこまでENZOちゃんになれるか。</b></p>
+<p>顔を動かす。手を振る。自分の声で話すと、ENZOちゃんの声が返ってくる。そんな環境を、手元のPCで作っています。</p><p><a href="#test">表情追従とボイスチェンジの比較動画を見る（約53秒）↓</a></p></div>
+</div>
+<figure class="demo">
+<div class="switch" role="group" aria-label="操作画面のスクリーンショットを切り替える">
+<button type="button" data-screen="live" aria-pressed="true">ライブ</button>
+<button type="button" data-screen="expression" aria-pressed="false">表情</button>
+<button type="button" data-screen="motion" aria-pressed="false">動き</button>
+<button type="button" data-screen="sound" aria-pressed="false">音声</button>
+</div>
+<a id="zoom" href="./studio-live.jpg" target="_blank" rel="noopener"><img id="studio" src="./studio-live.jpg" width="1440" height="930" alt="ENZO Character Studioのライブ画面。左にENZOちゃん、右にカメラとマイクと口の追従設定"></a>
+<figcaption>ENZO Character Studio の操作画面。上のボタンで表示例を切り替え、画像を押すと拡大できます。<br><span id="screen-note" aria-live="polite">ライブでは、キャラを見ながらカメラ・マイク・ボイスチェンジを操作し、口の追従方式を切り替えます。</span></figcaption>
+</figure>
+<nav aria-label="記事の目次"><a href="#system">01 全体構成</a><a href="#tracking">02 トラッキング</a><a href="#face">03 表情とVRM</a><a href="#voice">04 声と口パク</a><a href="#test">05 録画と比較動画</a><a href="#stack">06 使用技術</a><a href="#next">07 OBS連携に向けて</a></nav>
+<article>
+<section id="system"><small>01 / SYSTEM</small>
+<h2>作ったキャラで、今度は自分がしゃべりたい。</h2>
+<p><a href="https://www.enzo-works.com/sandbox/enzo-works-chan/">前回は、作ったキャラに作り方を語ってもらいました。</a> 台本を用意できる動画なら、声を作って、動きを付けて、あとでタイミングを合わせられます。配信中にふと笑ったり、話しながら手で大きさを示したりするときは、そうもいきません。</p>
+<p>そこで、カメラとマイクを入力にして、その場で3Dキャラクターを動かし、声も変えられる「ENZO Character Studio」を作りました。Windows上で動かし、操作とプレビューにはブラウザーを使います。映像も音声も、処理は同じPCの中で完結します。</p>
+<figure class="flow" aria-label="カメラ、マイク、原稿からキャラの動きと声を作る処理の流れ">
+<div class="lane"><b>カメラ映像</b><em aria-hidden="true">→</em><span>MediaPipe<i>顔・姿勢・両手の検出</i></span><em aria-hidden="true">→</em><span>体の動き<i>頭・胴体・腕・指</i></span></div>
+<div class="lane"><b>顔の切り抜き</b><em aria-hidden="true">→</em><span>GNM ＋ MediaPipe<i>表情・まばたき・視線</i></span><em aria-hidden="true">→</em><span>VRMの表情<i>眉・目・頬・口元</i></span></div>
+<div class="lane"><b>マイク音声</b><em aria-hidden="true">→</em><span>Seed-VC<i>話し声の変換</i></span><em aria-hidden="true">→</em><span>ENZOの声<i>音声出力と口パク</i></span></div>
+<div class="lane"><b>原稿</b><em aria-hidden="true">→</em><span>Qwen3-TTS<i>文章から音声を生成</i></span><em aria-hidden="true">→</em><span>読み上げ音声<i>生成後に再生・口パク</i></span></div>
+<figcaption>頭や腕は骨格を回転させ、顔は表情ごとの変形を重ねて動かします。口元だけは、カメラと音声の両方から動きを作れます。</figcaption>
+</figure>
+<p><strong>現在は、キャラの描画と変換音声の出力まで。</strong> OBSとの連携や配信開始の操作はこれからです。まずは手元で、動きと声を別々に確認できるところまで作りました。</p>
+</section>
+<section id="tracking"><small>02 / TRACKING</small>
+<h2>顔を映すか、肘まで映すか。</h2>
+<p>座って話すときは「顔のみ」。身振りも見せたいときは、カメラを少し引いて「顔＋上半身」に切り替えます。カメラは共通で、顔、姿勢、手をそれぞれ別の処理で追いかけます。</p>
+<h3>頭と視線</h3>
+<p>正面を向いて少し待ち、無表情の顔を基準として登録します。そこからの向きの変化を頭と首に分けて反映。左右のまばたきは別々に取り、視線は目の中で虹彩がどちらに寄ったかを使って近似します。頭の細かな揺れを抑える強さは、まばたきや口の動きと独立して調整できます。</p>
+<h3>上半身と腕</h3>
+<p>肩の位置から上体の向きと左右の傾きを求め、腰まで映っていれば前後の傾きも加えます。肩から肘、肘から手首へ向かう線を使って、キャラの上腕と前腕を回します。</p>
+<p>机に座ると、手は映っているのに肘だけが画面の下へ出てしまうことがあります。そこで、両肩と手首が見えているときは、肩幅から腕の長さを見積もって肘の位置を補う機能を付けました。見えていない肘の位置は推定なので、この補助は切ることもできます。</p>
+<h3>手首と両手の指</h3>
+<p>手のひらの向きから手首を回し、指は関節ごとに曲げます。手が重なったり画面から消えたりしたら、最後の形で固まらないように少しずつ待機姿勢へ戻します。今の対象は上半身までで、脚や歩行の追従は入れていません。</p>
+</section>
+<section id="face"><small>03 / FACE &amp; VRM</small>
+<h2>カメラが拾った動きを、アニメの顔に移す。</h2>
+<p>ENZOちゃんは目が大きく、鼻も口も小さい。人間とだいぶ顔の比率が違います。そこで「眉頭が下がった」「左の口角が上がった」といった動きの量を取り出し、キャラの顔に合わせて動かし方を決めています。</p>
+<p>基本の追従にはMediaPipeを使い、ENZOちゃんではGoogleのGNMも併用します。顔の画像から表情を数値に変え、VRMに用意した変形パターン「シェイプキー」を組み合わせます。たとえば、口を閉じたまま片側だけ口角を上げるには、顎を開く動きと口角を動かす仕組みを分けておく必要があります。</p>
+<p>そこで標準のVRMを残し、左右の眉や口角、唇、頬、まぶたの順に調整しました。現在のPhase 3.1では、顔の面のつながりを保ったまま、眉やまぶたを変形させたときに斜めから見えていた隙間や折れも修正しています。</p>
+<figure class="portrait"><a href="./studio-map.jpg" target="_blank" rel="noopener"><img loading="lazy" src="./studio-map.jpg" alt="表情マップ。左は顔に重ねた検出点とメッシュ、右は眉頭周辺の頂点の移動量が赤く表示されたENZOちゃん"></a>
+<figcaption>録画を仮想カメラから入力した「表情マップ」。実写側の線はMediaPipeの検出点を結んだもの。キャラ側は眉まわりで大きく動いた頂点が赤くなっています。</figcaption></figure>
+<p>この画面は、表情がおかしいときに使います。左では478個の検出点と部位ごとの動きの強さを、右ではモデルの頂点が元の位置から何ミリ動いたかを表示します。眉だけ、まぶただけ、口だけと絞り込めるので、カメラで動きを拾えたか、キャラのどこまで動かしたかを順に確認できます。</p>
+</section>
+<section id="voice"><small>04 / VOICE &amp; LIP SYNC</small>
+<h2>自分で話すときと、原稿を読んでもらうとき。</h2>
+<p>マイクに向かって話すときは、Seed-VCで声を変換します。ENZOちゃん用に作っておいた合成音声を声質の見本にして、マイクから入った音を短く区切り、順番に変換して再生します。言いよどんだり、語尾を伸ばしたりする間合いも、自分が話した音に含まれています。</p>
+<p>声の高さが細かく揺れるのが気になったので、短い区間のピッチをならす設定も作りました。補正を強くすると意図した抑揚まで弱くなるので、元の声の動きをどれだけ残すかが調整のポイントです。</p>
+<p>一方、決まった文章を読ませたいときは「Voice Studio」。原稿からQwen3-TTSで音声を生成し、完成した音声を再生するとENZOちゃんの口も動きます。今のところ、声の変換と原稿の読み上げはENZOちゃん専用です。</p>
+<h3>口の動きは、何を手がかりにするか。</h3>
+<p>たとえば「うー」と声を伸ばしてみます。音量が大きくても、唇はすぼめたままです。逆に、声を出さずに口を開けることもあります。両方を試せるよう、ENZOちゃんでは話しながら次の3方式を切り替えられます。</p>
+<table><thead><tr><th scope="col">方式</th><th scope="col">口の動かし方</th></tr></thead><tbody>
+<tr><th scope="row">A　映像</th><td>GNMで唇の形、口角、顎の開きを追います。声を出さずに口を動かしても反映されます。</td></tr>
+<tr><th scope="row">B　音声</th><td>音量から開き具合を、音の響きから「あ・い・う・え・お」の口の形を推定します。自分の声で5母音を登録する機能も付けました。</td></tr>
+<tr><th scope="row">C　併用</th><td>唇の形と口角を映像で追い、話しているのに顎の動きが小さいときだけ音声で開きを補います。唇が閉じていれば補正を止め、すぼめたときは補正を弱めます。</td></tr>
+</tbody></table>
+<p>いまの初期設定はCのハイブリッド方式です。音声から求めた開きに掛ける倍率は0.32。キャラの顔を見ながら、スライダーで0から1まで動かせます。ボイスチェンジ中は変換後の声を使います。</p>
+</section>
+<section id="test"><small>05 / RECORD &amp; REPLAY</small>
+<h2>同じ演技で、設定を変えて比べる。</h2>
+<p>一度しゃべった言葉を、同じ速さ、同じ顔でもう一度。これがなかなか難しい。そこで、カメラ映像と変換前のマイク音声をセットで残すテスト録画機能を作りました。使ったモデルや追従方式、途中で口の設定を変えた時刻も記録します。</p>
+<p>下の動画は、その録画を使った比較です。左の自分が話すと、中央と右のENZOちゃんがどう動くか。最初は口元、次に眉と目を見比べてみてください。聞こえる声は全編、Seed-VCで変換したENZOちゃんの声です。</p>
+<figure>
+<video id="full" aria-label="顔メッシュを重ねた実写と標準ENZO、Phase 3.1の表情比較。音声はENZOちゃんに変換済み" controls playsinline preload="metadata" poster="./ENZO-FaceMesh-28s.jpg" src="./ENZO-FaceMesh-GNM-VC.mp4"></video>
+<figcaption>約53秒、音声あり。左はメッシュ付きの実写、中央は標準VRM＋MediaPipeと音声口パク、右はPhase 3.1＋GNMとハイブリッド口パク。モデル・追従方式・口の設定をまとめて変えています。</figcaption>
+<div class="controls"><button data-t="9">00:09　話している口元</button><button data-t="26">00:26　無言で眉を寄せる</button><button data-t="42">00:42　話しながら首を傾ける</button></div></figure>
+<h3>録画して分かった、設定の見落とし。</h3>
+<p>42秒付近で「あまり怒りの表情が出ませんね」と言っています。録画時に使っていたのは標準モデルとMediaPipe。うちのシステムでは、この組み合わせで怒り眉を自動で動かす処理が入っていませんでした。GNMを選び忘れていたわけです。</p>
+<p>それなら、標準モデルのままGNMに切り替えても眉は動くのか。下の動画では右上と左下がその比較です。眉が動いたところで、今度は左下と右下を見てください。改修したVRMでは、眉頭だけでなく上まぶたの角度まで変わります。</p>
+<figure>
+<video id="eyes" aria-label="左上が顔メッシュ付き実写、右上が標準モデルとMediaPipe、左下が標準モデルとGNM、右下がPhase 3.1とGNM" controls playsinline preload="metadata" poster="./ENZO-Brow-28s.jpg" src="./ENZO-Brow-Mesh-VC.mp4"></video>
+<figcaption>目元の比較は等速。画面内の時計は元の録画の時刻です。冒頭は無言で眉を寄せています。</figcaption>
+<div class="controls"><button data-eye="4.25">4.25秒　正面で一時停止</button><button data-eye="6.83">6.83秒　力を抜いた顔</button><button data-eye="12">12秒　斜めで一時停止</button></div>
+</figure>
+
+<aside><b>動画の作成条件</b><p>録画の先頭1秒を基準に校正し、24 fpsで全1,270フレームを再解析しました。変換した音声は編集時に90ミリ秒早めて同期しています。この比較動画からライブ配信時の遅延は判断できません。</p></aside>
+</section>
+<section id="stack"><small>06 / UNDER THE HOOD</small>
+<h2>どの処理を、どこで動かすか。</h2>
+<p>ブラウザーが操作画面と3D描画を担当します。カメラの解析には描画と別に処理を進められるWeb Workerを使い、GNMと声の変換は同じPCで動くPython側に渡しています。</p>
+<table><thead><tr><th scope="col">担当</th><th scope="col">使った技術と役割</th></tr></thead><tbody>
+<tr><th scope="row">3D表示</th><td><b>Three.js、three-vrm、WebGL</b><br>VRMを読み込み、骨格の回転と表情の変形を合成して描画。</td></tr>
+<tr><th scope="row">映像の解析</th><td><b>MediaPipe Tasks Vision</b><br>Face Landmarkerで顔、Pose Landmarkerで姿勢、Hand Landmarkerで両手の位置を取得。</td></tr>
+<tr><th scope="row">表情の推定</th><td><b><a href="https://google.github.io/GNM/">Google GNM</a>、PyTorch、CUDA、LiteRT</b><br>GMR v4で顔の画像から得た383個の値を、Expression Mapperで68個のOpenXR表情係数に変換。そこからキャラごとに用意した表情へ割り当て。</td></tr>
+<tr><th scope="row">音声入出力</th><td><b>Web Audio API、AudioWorklet、Seed-VC</b><br>マイクから音を取り込み、発話区間を判定。GPUで声質を変換し、選んだ出力先で再生。</td></tr>
+<tr><th scope="row">原稿の音声化</th><td><b>Qwen3-TTS</b><br>ENZOちゃんの参照音声と原稿を使い、読み上げ用の音声を生成。</td></tr>
+<tr><th scope="row">録画と設定</th><td><b>MediaRecorder、Python、JSON</b><br>テスト用のカメラ映像とマイク音声をWebMにまとめ、設定の変更履歴と一緒にPCに保存。</td></tr>
+</tbody></table>
+<details open><summary>処理速度のメモ　顔だけのとき、手まで追うとき</summary>
+<p>開発途中のENZOモデルを使い、同じ合成サンプル映像でGNMの追従を約22秒ずつ測りました。顔だけなら毎秒19.0回、上半身と指を加えると毎秒11.7回、追従結果が更新されました。入力から結果を受け取るまでの中央値は、それぞれ50ミリ秒と83ミリ秒でした。</p>
+<p>テスト環境はWindows、Ryzen 7 3700X、GeForce RTX 3060 12GB。10 fpsの合成映像を各フレーム3回ずつ仮想カメラから入力したときの値です。画面の描画速度や、実際に動いてから視聴者に届くまでの時間とは区別しています。</p>
+</details>
+</section>
+<section id="next"><small>07 / NEXT</small>
+<h2>次は、声と映像をそろえてOBSへ。</h2>
+<p>話し始める直前、口はもう開き始めています。一方でボイスチェンジは、いまの実装では320ミリ秒分の音をまとめてから順番に処理します。カメラとマイクを同時にスタートしても、画面の口とスピーカーから出る声がぴったりそろうとは限りません。</p>
+<p>次はOBSにキャラの映像と変換後の声を渡し、録画を見ながら両者のずれを測る予定です。手を動かしながら話し続けたときに、時間がたっても声と口が合っているか。そこまで確かめて、ようやく配信テストです。</p>
+</section>
+</article>
+</main>
+<footer><b>ENZO WORKS / SANDBOX</b><a href="#">先頭に戻る ↑</a></footer>
+<script>
+const notes={
+ live:'ライブでは、キャラを見ながらカメラ・マイク・ボイスチェンジを操作し、口の追従方式を切り替えます。',
+ expression:'表情では、追従方式と笑顔・驚きの感度を調整します。無表情の基準もカメラとモデルごとに保存できます。',
+ motion:'動きでは、顔のみと上半身までの追従を選択。頭の揺れを抑えたり、肘が隠れたときの補助を切り替えたりできます。',
+ sound:'音声では、マイクの感度や無音の判定、5母音の校正、変換音声の品質と音量を調整できます。'
+}
+const screens=document.querySelectorAll('[data-screen]')
+screens.forEach(b=>b.onclick=()=>{
+ const key=b.dataset.screen,img=document.querySelector('#studio')
+ screens.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)))
+ img.src='./studio-'+key+'.jpg'
+ img.alt='ENZO Character Studio の「'+b.textContent+'」の設定画面'
+ document.querySelector('#zoom').href=img.src
+ document.querySelector('#screen-note').textContent=notes[key]
+})
+const full=document.querySelector('#full'),eyes=document.querySelector('#eyes')
+for(const [v,other] of [[full,eyes],[eyes,full]])v.addEventListener('play',()=>other.pause())
+document.querySelectorAll('[data-t],[data-eye]').forEach(b=>b.onclick=()=>{
+ const detail=b.hasAttribute('data-eye'),v=detail?eyes:full
+ full.pause()
+ eyes.pause()
+ v.currentTime=Number(detail?b.dataset.eye:b.dataset.t)
+ v.scrollIntoView({block:'center'})
+ if(!detail)v.play().catch(()=>{})
+})
+</script>
+</body>
+</html>
