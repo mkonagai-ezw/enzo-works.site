@@ -1,0 +1,12 @@
+#modes {flex-wrap:wrap}
+#modes button[aria-pressed=true] {color:var(--hi);border-color:var(--hi)}
+#screen.wide {aspect-ratio:1536/484}
+#msg {white-space:nowrap}
+#hint {font-size:14px;color:var(--ink)}
+#compare {margin-bottom:8px}
+.tools {flex-wrap:wrap}
+#key,article {min-width:0}
+nav button.featured b {color:var(--hi)}
+nav button {overflow-wrap:anywhere;white-space:normal;min-width:96px;flex:1 1 104px}
+video:fullscreen {object-fit:contain}
+@media(max-width:920px){nav{max-height:230px;overflow:auto}#modes button{flex:auto}#modes{width:100%}#screen{border-radius:5px}.bar{gap:8px}}
