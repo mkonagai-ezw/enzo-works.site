@@ -45,7 +45,9 @@ async function enter(saved){
   key=candidate;keyBox.value='';library=data.cuts;
   if(!saved&&by('remember').checked)await storeKey('put',key).catch(()=>by('notice').textContent='この端末では入室キーを保存できませんでした。');
   for(let c of library)for(let s of [a,b])s.add(new Option('v'+c.id+'　'+c.caption,c.id));
-  b.selectedIndex=1;
+  const single=library.length===1;
+  b.selectedIndex=single?0:1;
+  $('.selects').hidden=by('switch').hidden=by('duo').hidden=single;
   by('name').textContent=data.title;
   gate.hidden=true;by('lock').hidden=desk.hidden=false;
   await readNotes();await select(0);
@@ -95,7 +97,8 @@ function chapters(){
 async function select(t=0,other=false,duo=false,run=false){
  const id=++serial;pause();cycle=false;by('repeat').classList.remove('active');
  by('msg').textContent='読み込み中…';
- if(a.value===b.value)b.value=library.find(c=>c.id!==a.value).id;
+ if(library.length===1){other=false;duo=false}
+ else if(a.value===b.value)b.value=library.find(c=>c.id!==a.value).id;
  active=library.find(c=>c.id===a.value);alternate=library.find(c=>c.id===b.value);
  side=other;parallel=duo;
  try{
@@ -108,7 +111,7 @@ async function select(t=0,other=false,duo=false,run=false){
   screenBox.classList.toggle('both',parallel);
   by('switch').textContent=side?'A に切替':'B に切替';
   by('duo').textContent=parallel?'単独表示':'並べる';
-  by('tag').hidden=false;by('tag').textContent=parallel?'A  /  B':(side?'B':'A')+'   v'+current().id;
+  by('tag').hidden=false;by('tag').textContent=library.length===1?'v'+active.id:parallel?'A  /  B':(side?'B':'A')+'   v'+current().id;
   by('msg').textContent='';chapters();seek(t);if(run)play();
  }catch{by('msg').textContent='読込失敗。再読み込みしてください。'}
 }
@@ -156,13 +159,35 @@ function tick(){
  requestAnimationFrame(tick);
 }
 const notesId='ew.review.v1';
+const noteText=n=>'v'+n.id+' '+clock(n.t)+'　'+n.text;
+async function copyNotes(items){
+ if(!items.length){by('notice').textContent='先にメモを保存してください。';return}
+ const text=items.map(noteText).join('\n');
+ try{await navigator.clipboard.writeText(text);by('notice').textContent='コピーしました。Codexに貼り付けてください。'}
+ catch{prompt('メモを選択してコピーしてください',text)}
+}
+function noteAction(label,fn){
+ // Keep button labels out of the text range even when selecting across notes.
+ const el=button('',fn);
+ el.className='note-action';
+ el.setAttribute('aria-label',label);
+ return el;
+}
 function drawNotes(){
  by('notes').replaceChildren();
  notes.forEach((n,i)=>{
- const box=document.createElement('div');box.className='note';
- const caption=document.createElement('p');caption.textContent=n.text;
- box.append(button('v'+n.id+'　'+clock(n.t),()=>{a.value=n.id;select(n.t)}),button('削除',async()=>{if(confirm('このメモを削除しますか？')){notes.splice(i,1);await saveNotes()}}),caption);
- by('notes').append(box);
+  const box=document.createElement('div');box.className='note';
+  const head=document.createElement('div');head.className='note-head';
+  const label='v'+n.id+'　'+clock(n.t);
+  const available=library.some(c=>c.id===n.id);
+  const stamp=available?button(label,()=>{a.value=n.id;select(n.t)}):document.createElement('span');
+  stamp.className='stamp';
+  if(!available){stamp.textContent=label;stamp.title='このテイクは配信終了しました'}
+  const caption=document.createElement('p');caption.textContent=n.text;
+  head.append(stamp,noteAction('コピー',()=>copyNotes([n])),noteAction('削除',async()=>{
+   if(confirm('このメモを削除しますか？')){notes.splice(i,1);await saveNotes()}
+  }));
+  box.append(head,caption);by('notes').append(box);
  });
 }
 async function readNotes(){
@@ -190,12 +215,7 @@ by('add').onclick=async()=>{
  pause();notes.push({id:current().id,t:timeNow(),text:note.value.trim()});
  note.value='';await saveNotes();
 };
-by('copy').onclick=async()=>{
- if(!notes.length){by('notice').textContent='先にメモを保存してください。';return}
- const text=notes.map(n=>'v'+n.id+' '+clock(n.t)+'　'+n.text).join('\n');
- try{await navigator.clipboard.writeText(text);by('notice').textContent='コピーしました。Codexに貼り付けてください。'}
- catch{prompt('メモを選択してコピーしてください',text)}
-};
+by('copy').onclick=()=>copyNotes(notes);
 document.addEventListener('keydown',e=>{
  if(desk.hidden||e.target.closest('input,textarea,select,button'))return;
  if(e.code==='Space'){e.preventDefault();by('play').click()}
