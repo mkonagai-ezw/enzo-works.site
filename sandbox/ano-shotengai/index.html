@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あの商店街とボクと｜西条の銀座街をまるごと3Dにした理由｜ENZO WORKS</title>
+<meta name="description" content="歌詞入りMV『あの商店街とボクと』と制作の記録。愛媛県西条市の銀座街を歩いて撮った映像から3Dの通りを組み、同じ場所を水彩で描くまで。6地点の実写・フォトリアル・水彩を比較できます。">
+<link rel="icon" href="/images/favicon.png">
+<link rel="canonical" href="https://www.enzo-works.com/sandbox/ano-shotengai/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ENZO WORKS">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="MV『あの商店街とボクと』｜銀座街をまるごと3Dにした理由">
+<meta property="og:description" content="西条の商店街を歩いて、測って、水彩で描く。実写と2つのレンダリングを6地点で見比べる制作記。">
+<meta property="og:image" content="https://www.enzo-works.com/sandbox/ano-shotengai/assets/poster.jpg">
+<meta property="og:image:alt" content="夕暮れの銀座街をランドセルを背負った二人が並んで歩く">
+<meta property="og:url" content="https://www.enzo-works.com/sandbox/ano-shotengai/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="log.css"><script defer src="log.js"></script>
+</head>
+<body>
+<header><nav class="wrap"><a href="/"><img src="/images/logo.png" width="180" alt="ENZO WORKS"></a><a class="back" href="/#sandbox">←　Sandbox に戻る</a></nav></header>
+<main>
+<section class="opening" id="mv">
+<div class="wrap">
+<div class="head"><div><div class="tag">MUSIC VIDEO <i></i> SAIJO, EHIME</div>
+<h1>あの商店街とボクと</h1></div><a class="toc" href="#story">制作の記録を読む　↓</a></div>
+<div class="cinema">
+<video id="film" preload="none" playsinline controls width="1280" height="720" poster="assets/poster.jpg" src="ano-shotengai.mp4" aria-label="あの商店街とボクと　歌詞入りミュージックビデオ"><a href="ano-shotengai.mp4">MVを再生</a></video>
+<button hidden id="play" aria-label="ミュージックビデオを再生"><span class="icon"></span>MVを再生</button></div>
+<div class="under"><span>歌詞入り　／　音声あり　 04:09</span><a href="#compare">実写とCGを見比べる　↓</a></div>
+<a id="return" hidden>読んでいた場所に戻る ↓</a>
+</div></section>
+<article id="story">
+<div class="copy intro">
+<div class="tag">TECH LOG <i></i> 制作の記録</div>
+<h2>あの角を曲がったら、<br>あの店があってほしい。</h2>
+<p>二人の影が、祭りの絵を描いたシャッターの前を通り過ぎる。少しあとで同じ場所に戻ってくると、影は一人分になっている。</p>
+<p>この二つのカットをつなぐのは、西条の銀座街にある靴店「つるや」です。シャッターのどこに、どのだんじりが描いてあるか。それが同じだから、歩く人が変わったことに気づけます。</p>
+<div class="duo">
+<a href="#mv" data-time="43.75"><img loading="lazy" src="assets/echo47.8.webp" alt="西日に照らされた祭り絵と並んだ二人の影"><b>▶　00:43　ふたり</b></a>
+<a href="#mv" data-time="64"><img loading="lazy" src="assets/echo65.7.webp" alt="同じ祭り絵の前に一人だけの影"><b>▶　01:04　ひとり</b></a>
+</div>
+<p>生成AIでカットごとに動画を作ると、カメラの向きが変わったときに、隣の店との位置関係や建物の形を保つのが難しい。見慣れた通りなら、看板が一軒ずれただけでも気になります。</p>
+<p>そこで今回は、<strong>商店街をまるごと3Dで組み、そこにカメラを持ち込む</strong>ことにしました。</p></div>
+<section id="model">
+<div class="copy"><div class="tag">01 <i></i> MODELING</div><h3>行きと帰りの映像から、<br>店の並びを割り出す。</h3>
+<p>まず、銀座街を歩いて撮った動画を往路と復路で突き合わせました。行きには柱に隠れていた看板が、帰りには読める。反対側から見ると、一つの建物に見えた二軒の間に細い路地がある。こうした手がかりを、店先や空き地、交差部を含む43地点で整理しました。</p>
+<p>映像から0.5秒おきに静止画を切り出し、COLMAPで連続する画面の特徴点を追いました。往路の一部では130枚から約2万3000点の位置を復元。そこからカメラの通り道を求め、複数の角度から見える看板の位置を目安に、間口や柱の間隔を決めました。</p>
+</div>
+<figure class="wide map"><div class="figtop"><strong>銀座街の立体図</strong><span>横にスクロール　↔</span></div>
+<div class="scroll" tabindex="0" role="region" aria-label="銀座街の3Dモデル俯瞰図。左右にスクロールできます"><div class="strip"><img loading="lazy" src="assets/atlas.webp" width="8500" height="1050" alt="屋根と上階を外したモデル。左右の店が黄と赤のタイルの通りに沿って続く。"></div></div>
+<div class="mapnav" aria-label="立体図の表示地点"></div>
+<figcaption>屋根と上階を外して、入口から折り返しまでの約160mを俯瞰。距離はモデル上の目安です。映像で確認できない店舗の奥は省略しています。</figcaption></figure>
+<div class="copy"><p>「つるや」で最後まで気になったのは、正面写真の端にしか写らない横壁でした。通りを歩くと、看板より先に、せり出したアーチと丸い照明が見えます。壁に厚みをつけ、照明のくぼみと二階の手すりの側面まで作りました。</p></div>
+<figure class="medium"><video playsinline controls muted preload="none" src="assets/walk.mp4" poster="assets/walk.jpg" width="1280" height="720" aria-label="つるやからトミヤまで歩く3Dモデルの映像"></video><figcaption>モデルの中を歩くと、右手に「つるや」の横壁、その先に青と黄色の「トミヤ」が現れます。7秒・無音</figcaption></figure>
+</section>
+<section id="inside"><div class="copy"><div class="tag">02 <i></i> INTERIOR</div>
+<h3>ガラスの向こうに、<br>もう一列、服を掛ける。</h3>
+<p>洋服店「リバティ」の前を横切るカット。店内の写真をガラスの位置に一枚貼るだけだと、どこから見ても手前の服と奥の服が同じように重なります。奥をのぞき込む感じが出ません。</p>
+<p>そこで、入口のラックやマネキン、靴の陳列台は立体で作り、奥の壁やその手前のハンガーの列には、撮影映像から切り出した服の並びを貼りました。これが今回の<strong>インテリアテクスチャ</strong>です。</p></div>
+<figure class="medium"><video playsinline muted controls preload="none" src="assets/liberty.mp4" poster="assets/liberty.jpg" width="1280" height="720" aria-label="リバティの入口を横移動して店内の服の重なりを見る"></video><figcaption>青い掲示板の左端に注目。カメラが横に動くにつれ、隠れていた奥の服が見えてきます。6秒・無音</figcaption></figure>
+<div class="copy"><p>手前にあるものほど、画面の中を大きく横切る。この視差はカメラと棚の距離から生まれます。服を一着ずつ作り込む代わりに、何が何を隠すのかを決めるところに時間をかけました。</p></div></section>
+<section id="compare">
+<div class="copy"><div class="tag">03 <i></i> SHADING</div><h3>同じ街を、<br>水彩の光で描き直す。</h3>
+<p>いったん実物に近い光で描き、ガラスの反射やタイルの目地、シャッターの凹凸を確かめました。そこからカメラと建物を固定して、本編の水彩シェーダーに切り替えます。</p></div>
+<figure class="wide lab">
+<div class="figtop"><strong>銀座街の6地点</strong><span id="count"></span></div>
+<div class="locations" aria-label="比較地点を選択"></div>
+<div class="views" aria-label="表示方法を選択"><button data-view="all" aria-pressed="true">3枚並べる</button><button data-view="swipe" aria-pressed="false">CGを重ねる</button></div>
+<div id="panels">
+<button data-mode="live"><img loading="lazy" alt="実写" src="assets/shoes-live.webp"><span>実写</span></button>
+<button data-mode="photo"><img loading="lazy" alt="フォトリアル" src="assets/shoes-photo.webp"><span>フォトリアル</span></button>
+<button data-mode="paint"><img loading="lazy" alt="水彩シェーダー" src="assets/shoes-paint.webp"><span>水彩</span></button></div>
+<div id="swipe" hidden><img alt="水彩" loading="lazy" src="assets/shoes-paint.webp"><img class="over" alt="フォトリアル" loading="lazy" src="assets/shoes-photo.webp"><span>フォトリアル</span><span>水彩</span><div class="handle"></div><input type="range" min="0" max="100" value="50" aria-label="境界線を左右に動かしてCGを比較"></div>
+<div class="guide">画像を押して拡大</div>
+<div class="comment" aria-live="polite"><strong></strong><p></p></div>
+<figcaption>実写は現地の写真と動画からの抜粋で、撮影時刻や画角はCGと異なります。比較用のCGは同じ3Dモデルを同じカメラから、昼の光で描き出しました。</figcaption>
+</figure>
+<div class="copy"><h4>近くの線は残す。遠くの色は混ぜる。</h4>
+<p>画面全体を同じ強さでぼかすと、せっかく合わせた看板の文字や祭り絵まで溶けてしまいます。そこで、カメラからの距離を記録した深度マップを使いました。約4mから21mにかけて、周囲の色を広く拾う画像の割合を少しずつ増やしています。</p>
+<p>近くでは、細かい絵と少しぼかした絵の明るさの差を拾い、暗い輪郭に絵の具がたまるようにしました。紙の繊維のような細かな粒と、大きな色むらも重ねています。「交差部」の比較では、手前の目地を残して遠くの柱が淡い光に溶けるところがよく分かります。</p>
+<a class="jump" href="#mv" data-time="31.17">▶　00:31　本編で天窓の光を見る</a></div></section>
+<section class="end" id="again"><div class="copy"><div class="tag">04 <i></i> BACK TO THE FILM</div><h3>二人が帰っていく道。</h3>
+<p>最後にもう一度、赤いタイルの交差部へ。画面右には果物の箱。ランドセルを背負った二人の頭上には、「GINZAGAI」の文字が見えてきます。</p>
+<p>子どもだった二人と、大人になった一人。同じ角を何度でも、同じ店の並びで撮れること。それが、この街をまるごと作ってよかったと思う瞬間でした。</p>
+<a class="jump" href="#mv" data-time="166.75">▶　02:46　二人の帰り道から再生</a></div></section>
+</article></main>
+<footer><div class="wrap"><a href="/#sandbox">←　Sandbox に戻る</a><a href="#mv">MVに戻る　↑</a></div></footer>
+<dialog aria-label="比較画像の拡大"><div><strong id="caption"></strong><button aria-label="閉じる" id="close">閉じる ×</button></div><img alt=""><div id="switch"></div></dialog>
+</body></html>
